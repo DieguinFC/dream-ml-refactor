@@ -486,9 +486,7 @@ class EdaService():
         
         # Definir nombres de los reportes y rutas (relativas y absolutas)
         rel_ydata_report = os.path.join("eda_reports", f"ydata_report_{dataset_type}.html")
-        #rel_sweetviz_report = os.path.join("eda_reports", f"sweetviz_report_{dataset_type}.html")
         abs_ydata_report = os.path.join(experiment_dir, rel_ydata_report)
-        #abs_sweetviz_report = os.path.join(experiment_dir, rel_sweetviz_report)
 
         energy_consumed_total = 0.0
         tracker = EmissionsTracker(output_dir=".", save_to_file=False,allow_multiple_runs=True)
@@ -518,20 +516,6 @@ class EdaService():
                 raise RuntimeError(f"Error al generar reporte ydata-profiling: {e}")
         else:
             logger.info(f"Reporte ydata-profiling ya existe: {abs_ydata_report}")
-        
-        # Generar reporte Sweetviz (solo si no existe)
-        """
-        if not os.path.exists(abs_sweetviz_report):
-            try:
-                reporte_sweetviz = sv.analyze(df_limpio)
-                reporte_sweetviz.show_html(filepath=abs_sweetviz_report, open_browser=False)
-                logger.info(f"Reporte Sweetviz generado en: {abs_sweetviz_report}")
-            except Exception as e:
-                logger.error(f"Error al generar reporte Sweetviz: {e}", exc_info=True)
-                raise RuntimeError(f"Error al generar reporte Sweetviz: {e}")
-        else:
-            logger.info(f"Reporte Sweetviz ya existe: {abs_sweetviz_report}")
-        """
 
         tracker.stop()
         energy_consumed_total = float(tracker._total_energy) # devuelto como float
@@ -584,13 +568,6 @@ class EdaService():
                 except Exception as e:
                     logger.error(f"Error al loguear ydata_report en MLflow: {e}", exc_info=True)
                     raise RuntimeError(f"Error al loguear ydata_report en MLflow: {e}")
-                
-                #try:
-                #    log_artifact(abs_sweetviz_report, artifact_path="eda_reports")
-                #    logger.info(f"Reporte Sweetviz logueado en MLflow: {abs_sweetviz_report}")
-                #except Exception as e:
-                #    logger.error(f"Error al loguear sweetviz_report en MLflow: {e}", exc_info=True)
-                #    raise RuntimeError(f"Error al loguear sweetviz_report en MLflow: {e}")
         except Exception as e:
             logger.error(f"Error al iniciar run anidado en MLflow: {e}", exc_info=True)
             raise RuntimeError(f"Error al iniciar run anidado en MLflow: {e}")
@@ -602,22 +579,13 @@ class EdaService():
         except subprocess.CalledProcessError as e:
             logger.error(f"Error al versionar ydata_report con DVC: {e}", exc_info=True)
             raise RuntimeError(f"Error al versionar ydata_report con DVC: {e}")
-        
-        #try:
-        #    subprocess.run(["dvc", "add", abs_sweetviz_report], cwd=experiment_dir, check=True)
-        #    logger.info(f"Reporte Sweetviz versionado con DVC: {abs_sweetviz_report}")
-        #except subprocess.CalledProcessError as e:
-            logger.error(f"Error al versionar sweetviz_report con DVC: {e}", exc_info=True)
-            raise RuntimeError(f"Error al versionar sweetviz_report con DVC: {e}")
-        
+
         # Commit de los archivos .dvc en Git
         try:
             # Convertir rutas a formato Unix (por consistencia)
             rel_ydata_report_unix = rel_ydata_report.replace("\\", "/")
-            #rel_sweetviz_report_unix = rel_sweetviz_report.replace("\\", "/")
             dvc_files = [
                 rel_ydata_report_unix + ".dvc",
-                #rel_sweetviz_report_unix + ".dvc",
                 "pipeline_config.json.dvc"
             ]
             for dvc_file in dvc_files:
@@ -637,14 +605,7 @@ class EdaService():
         except subprocess.CalledProcessError as e:
             logger.error(f"Error al subir ydata_report al remoto de DVC: {e}", exc_info=True)
             raise RuntimeError(f"Error al subir ydata_report al remoto de DVC: {e}")
-        
-        #try:
-        #    subprocess.run(["dvc", "push", abs_sweetviz_report], cwd=experiment_dir, check=True)
-        #    logger.info(f"Reporte Sweetviz subido al remoto de DVC: {abs_sweetviz_report}")
-        #except subprocess.CalledProcessError as e:
-        #    logger.error(f"Error al subir sweetviz_report al remoto de DVC: {e}", exc_info=True)
-        #    raise RuntimeError(f"Error al subir sweetviz_report al remoto de DVC: {e}")
-        
+
         # Actualizar pipeline_config.json para incluir el paso EDA
         pipeline_config_path = os.path.join(experiment_dir, "pipeline_config.json")
         eda_step_config = {
@@ -652,7 +613,6 @@ class EdaService():
             "dataset_type": dataset_type,
             "input_csv": os.path.join("processed", os.path.basename(abs_input_csv)).replace("\\", "/"),
             "ydata_report_path": rel_ydata_report.replace("\\", "/"),
-            #"sweetviz_report_path": rel_sweetviz_report.replace("\\", "/"),
             "energy_metrics": {
         "energy_consumed_total_kWh": energy_consumed_total,
         "carbon_emission__kg": carbon_emission_kg
@@ -690,7 +650,6 @@ class EdaService():
         return {
             "success": True,
             "ydata_report_path": rel_ydata_report.replace("\\", "/"),
-            #"sweetviz_report_path": rel_sweetviz_report.replace("\\", "/"),
             "run_id": run_id  # run_id de la run anidada en MLflow
         }
 
