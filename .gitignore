@@ -2,47 +2,57 @@
 .venv/
 bin/
 pyvenv.cfg
-DREAM-ML-backend/GEML/__pycache__
-DREAM-ML-backend/GEML/api/__pycache__/
-DREAM-ML-backend/GEML/.pytest_cache/
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Coverage and test reports
+.coverage
+.coverage.*
+coverage.json
+coverage.xml
+*,cover
+htmlcov/
+test-results.xml
+
+# Local databases and OS files
+db.sqlite3
+.DS_Store
+
+# Old SonarCloud exports; the baseline lives in Docs/baseline/
+/Sonar tests/
+
+# Runtime state
 DREAM-ML-backend/GEML/api/migrations/
-DREAM-ML-backend/GEML/.coverage
-DREAM-ML-backend/GEML/coverage.xml
-DREAM-ML-backend/GEML/GEML/__pycache__/
+DREAM-ML-backend/GEML/mlruns/
 experimentos/
 host_experimentos/
-.pytest_cache/
-DREAM-ML-backend/GEML/tests/api_tests/__pycache__/
-DREAM-ML-backend/GEML/tests/apiTimeSeries_tests/__pycache__/
-DREAM-ML-backend/GEML/apiTimeSeries/__pycache__/*.pyc
-build-backend-amd64.log
+DREAM-ML-backend/GEML/datasets/tests
+dependency-security/reports
+
+# Build logs and archives
 build-backend-amd64.log
 build-backend-arm64.log
 build-frontend-amd64.log
 build-frontend-arm64.log
+dream-ml.zip
+
 .env
+
 # Project Claude Code settings, hooks and skills are shared; personal settings and local state are not.
 .claude/*
 !.claude/settings.json
 !.claude/hooks/
 !.claude/skills/
-__pycache__/
+
 # Written by VS Code when the dev container is built; not versioned for now.
 .devcontainer/devcontainer-lock.json
-DREAM-ML-backend/GEML/datasets/tests
-DREAM-ML-backend/GEML/DREAM-ML-backend/GEML/.coverage
-dependency-security/reports
-Docs/.DS_Store
-Docs/Fichas Datasets/.DS_Store
-DREAM-ML-backend/.DS_Store
-DREAM-ML-backend/GEML/.DS_Store
-DREAM-ML-backend/GEML/mlruns/
-datasets/.DS_Store
-dependency-security/.DS_Store
-scripts/.DS_Store
-scripts/install/.DS_Store
-thoughts/.DS_Store
-thoughts/shared/.DS_Store
+
+# Personal notes kept out of the repository
 thoughts/shared/research/python dask tutorial.md
 thoughts/shared/research/python pySpark tutorial.md
-dream-ml.zip
+
+# The frozen baseline and its future exports are always tracked, whatever the patterns above match.
+!Docs/baseline/**
