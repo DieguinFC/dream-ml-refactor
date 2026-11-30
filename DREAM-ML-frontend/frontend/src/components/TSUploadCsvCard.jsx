@@ -102,7 +102,7 @@ const TSUploadCsvCard = () => {
     // Auto-trigger preview when date column changes and standardization is enabled
     if (dateStandardization !== "none" && dateColumn && csvFile) {
       const timeoutId = setTimeout(() => {
-        previewDateStandardization();
+        void previewDateStandardization();
       }, 500); // Debounce to avoid excessive API calls
 
       return () => clearTimeout(timeoutId);

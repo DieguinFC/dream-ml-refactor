@@ -51,7 +51,7 @@ const PipelineConfigCard = () => {
 
   // Llamar a fetchPipelineConfig cada vez que cambie el directoryPath
   useEffect(() => {
-    fetchPipelineConfig();
+    void fetchPipelineConfig();
   }, [directoryPath]);
 
   return (
