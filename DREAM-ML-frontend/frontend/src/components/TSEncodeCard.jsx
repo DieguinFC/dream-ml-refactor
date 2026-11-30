@@ -514,7 +514,7 @@ const TSEncodeCard = () => {
                 label="Períodos de Lag"
                 type="number"
                 value={lagPeriods}
-                onChange={(e) => setLagPeriods(Math.max(0, parseInt(e.target.value) || 0))}
+                onChange={(e) => setLagPeriods(Math.max(0, Number.parseInt(e.target.value) || 0))}
                 slotProps={{ htmlInput: { min: 0, step: 1 } }}
                 fullWidth
                 sx={{ mb: 2 }}

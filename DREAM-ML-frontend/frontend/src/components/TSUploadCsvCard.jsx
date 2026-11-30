@@ -378,8 +378,8 @@ const TSUploadCsvCard = () => {
     // Calculate the value for imputation
     let imputationValue = null;
     if (rellenoValoresNumericos === "valor") {
-      const parsedValue = parseFloat(valorImputacion);
-      imputationValue = isNaN(parsedValue) ? null : parsedValue;
+      const parsedValue = Number.parseFloat(valorImputacion);
+      imputationValue = Number.isNaN(parsedValue) ? null : parsedValue;
     }
     
     // Always add fill_missing_numeric_values 
@@ -400,7 +400,7 @@ const TSUploadCsvCard = () => {
       setUploadStatus("Por favor, selecciona variables de entrada y salida.");
       return;
     }
-    if (rellenoValoresNumericos === "valor" && isNaN(Number(valorImputacion))) {
+    if (rellenoValoresNumericos === "valor" && Number.isNaN(Number(valorImputacion))) {
       setUploadStatus("Por favor, introduce un valor numérico válido para la imputación.");
       return;
     }

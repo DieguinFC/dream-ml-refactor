@@ -276,7 +276,7 @@ const UploadCsvCard = () => {
       setUploadStatus("Por favor, selecciona variables de entrada y salida.");
       return;
     }
-    if (rellenoValoresNumericos === "valor" && isNaN(Number(valorImputacion))) {
+    if (rellenoValoresNumericos === "valor" && Number.isNaN(Number(valorImputacion))) {
       setUploadStatus("Por favor, introduce un valor numérico válido para la imputación.");
       return;
     }
