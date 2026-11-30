@@ -1076,7 +1076,8 @@ def train_mlp_model(dataset_path, data, experiment_dir):
                 random_params["verbose"] = verbose_setting
 
                 # Crear y entrenar modelo
-                model_spec = MLPClassifier(**random_params)
+                model_kwargs = {k: v for k, v in random_params.items() if k != "random_state"}
+                model_spec = MLPClassifier(random_state=SEED, **model_kwargs)
                 model_spec.fit(X_train, y_train)
 
                 # Evaluar en validation set
