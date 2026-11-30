@@ -415,16 +415,6 @@ const TrainCard = () => {
     return value.toFixed(2).replace('.', ',');
   };
 
-  const parseFromComma = (value) => {
-    if (typeof value === 'string') {
-      // Replace comma with period for parsing
-      const normalized = value.replace(',', '.');
-      const parsed = Number.parseFloat(normalized);
-      return Number.isNaN(parsed) ? 0 : parsed;
-    }
-    return value;
-  };
-
   // Validation function for split ratios with debounce
   const validateSplitRatios = (ratios) => {
     // Clear existing timer
@@ -457,12 +447,12 @@ const TrainCard = () => {
 
   // Manejar cambios en las proporciones de división del dataset
   // Handler for input focus (auto-select all text)
-  const handleInputFocus = (name) => (event) => {
+  const handleInputFocus = (_name) => (event) => {
     event.target.select();
   };
 
   // Handler for Enter key press (blur to trigger validation)
-  const handleInputKeyDown = (name) => (event) => {
+  const handleInputKeyDown = (_name) => (event) => {
     if (event.key === 'Enter') {
       event.target.blur(); // Blur triggers handleInputBlur automatically
     }
@@ -486,7 +476,7 @@ const TrainCard = () => {
   };
 
   // Handler for input blur (validate, parse, clamp, format)
-  const handleInputBlur = (name) => (event) => {
+  const handleInputBlur = (name) => () => {
     const inputValue = inputDisplayValues[name];
 
     // Check for multiple decimal separators
@@ -774,7 +764,7 @@ const TrainCard = () => {
     }
 
     try {
-      const response = await axios.post("/train-model/", formData);
+      await axios.post("/train-model/", formData);
       setTrainStatus(
         "✅ Modelo entrenado correctamente. Puedes revisar los resultados en MLflow y en el directorio 'trained' de tu experimento."
       );
@@ -2972,94 +2962,6 @@ const TrainCard = () => {
       />
     </Card>
   );
-};
-
-
-
-
-const styles = {
-  card: {
-    backgroundColor: "#e0f7fa",
-    borderRadius: "12px",
-    padding: "30px",
-    textAlign: "center",
-    boxShadow: "0 4px 12px rgba(0, 121, 107, 0.3)",
-    margin: "20px",
-    border: "1px solid #00796b",
-  },
-  title: {
-    fontSize: "1.8rem",
-    color: "#333",
-    marginBottom: "20px",
-    fontWeight: "bold",
-  },
-  description: {
-    fontSize: "1.2rem",
-    color: "#333",
-    marginBottom: "20px",
-  },
-  label: {
-    display: "block",
-    marginBottom: "5px",
-    color: "#333",
-    fontWeight: "bold",
-  },
-  input: {
-    width: "100%",
-    padding: "10px",
-    marginBottom: "15px",
-    border: "1px solid #ccc",
-    borderRadius: "8px",
-  },
-  select: {
-    width: "100%",
-    padding: "10px",
-    marginBottom: "15px",
-    border: "1px solid #ccc",
-    borderRadius: "8px",
-  },
-  button: {
-    marginTop: "20px",
-    padding: "10px 20px",
-    backgroundColor: "#00796b",
-    color: "white",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-  },
-  status: {
-    marginTop: "15px",
-    color: "#333",
-  },
-  subtitle: {
-    fontSize: "1.2rem",
-    color: "#2c3e50",
-    fontWeight: "bold",
-    marginTop: "15px",
-  },
-  scrollableColumnList: {
-    maxHeight: "150px",
-    overflowY: "auto",
-    padding: "10px",
-    border: "1px solid #b0bec5",
-    backgroundColor: "#f5f5f5",
-    borderRadius: "8px",
-  },
-  columnLabel: {
-    marginLeft: "10px",
-    fontSize: "1rem",
-    color: "#212121",
-  },
-  columnItem: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: "10px",
-    padding: "5px 10px",
-  },
-  hyperparameterSection: {
-    marginTop: "20px",
-  },
 };
 
 export default TrainCard;

@@ -176,16 +176,6 @@ const TSTrainCard = () => {
     "min_child_weight": 1
   });
   //XGBoost Manual parameters
-  const [xgBoostGridParams, setXgboostGridParams] = useState({
-    "n_estimators": [],
-    "max_depth": [],
-    "learning_rate": [],
-    "subsample": [],
-    "colsample_bytree": [],
-    "gamma": [],
-    "min_child_weight": []
-  })
-
   // XGBoost Random Search parameter ranges
   const [xgboostRandomRanges, setXgboostRandomRanges] = useState({
     n_estimators_range: [50, 1000],
@@ -550,16 +540,6 @@ const TSTrainCard = () => {
     return value.toFixed(2).replace('.', ',');
   };
 
-  const parseFromComma = (value) => {
-    if (typeof value === 'string') {
-      // Replace comma with period for parsing
-      const normalized = value.replace(',', '.');
-      const parsed = Number.parseFloat(normalized);
-      return Number.isNaN(parsed) ? 0 : parsed;
-    }
-    return value;
-  };
-
   // Validation function for split ratios with debounce
   const validateSplitRatios = (ratios) => {
     // Clear existing timer
@@ -588,15 +568,6 @@ const TSTrainCard = () => {
     }, 500);
 
     setValidationTimer(timer);
-  };
-
-  // Handler for LSTM feature selection (allows selecting target variable) - Phase 4
-  const handleLstmFeatureToggle = (column) => {
-    setLstmSelectedFeatures((prev) =>
-      prev.includes(column)
-        ? prev.filter((item) => item !== column)
-        : [...prev, column]
-    );
   };
 
   // Helper function to determine current state
@@ -657,12 +628,12 @@ const TSTrainCard = () => {
 
   // Manejar cambios en las proporciones de división del dataset
   // Handler for input focus (auto-select all text)
-  const handleInputFocus = (name) => (event) => {
+  const handleInputFocus = (_name) => (event) => {
     event.target.select();
   };
 
   // Handler for Enter key press (blur to trigger validation)
-  const handleInputKeyDown = (name) => (event) => {
+  const handleInputKeyDown = (_name) => (event) => {
     if (event.key === 'Enter') {
       event.target.blur(); // Blur triggers handleInputBlur automatically
     }
@@ -686,7 +657,7 @@ const TSTrainCard = () => {
   };
 
   // Handler for input blur (validate, parse, clamp, format)
-  const handleInputBlur = (name) => (event) => {
+  const handleInputBlur = (name) => () => {
     const inputValue = inputDisplayValues[name];
 
     // Check for multiple decimal separators
@@ -765,7 +736,7 @@ const TSTrainCard = () => {
       ];
 
       return counts.reduce((a, b) => a * b, 1);
-    } catch (error) {
+    } catch {
       return null; // Graceful fallback - show "?" in UI
     }
   };
@@ -1099,7 +1070,7 @@ const TSTrainCard = () => {
     try {
       const response = await axios.post("/ts/train-model/", formData);
       // Extract data from response
-      const { status, model_path, metrics, mlflow_ui, run_id } = response.data;
+      const { status, model_path, metrics } = response.data;
       if (status === "success"){
         let successMessage = "✅ Modelo entrenado correctamente.";
     

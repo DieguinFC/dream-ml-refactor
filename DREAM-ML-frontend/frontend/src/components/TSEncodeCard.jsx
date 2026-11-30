@@ -70,7 +70,7 @@ const TSEncodeCard = () => {
   const [targetVariable, setTargetVariable] = useState(""); // Changed to single selection
   const [encodeTargetOHE, setEncodeTargetOHE] = useState(false);
   const [encodeTargetLabel, setEncodeTargetLabel] = useState(false);
-  const [trainFilePath, setTrainFilePath] = useState("");
+  const [, setTrainFilePath] = useState("");
 
   // Time Series Parameters
   const [lagPeriods, setLagPeriods] = useState(0);
@@ -244,16 +244,6 @@ const TSEncodeCard = () => {
     }
     setValidationWarnings(warnings);
     return warnings.length === 0;
-  };
-
-  const handleOheChange = () => {
-    setEncodeTargetOHE(!encodeTargetOHE);
-    if (encodeTargetLabel) setEncodeTargetLabel(false);
-  };
-
-  const handleLabelChange = () => {
-    setEncodeTargetLabel(!encodeTargetLabel);
-    if (encodeTargetOHE) setEncodeTargetOHE(false);
   };
 
   const encodeCsv = async () => {

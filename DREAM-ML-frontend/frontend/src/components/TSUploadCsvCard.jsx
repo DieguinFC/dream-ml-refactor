@@ -83,7 +83,7 @@ const TSUploadCsvCard = () => {
   const [datePreview, setDatePreview] = useState(null);
   const [dateFormatDetection, setDateFormatDetection] = useState(null);
   const [dateValidationErrors, setDateValidationErrors] = useState([]);
-  const [showDatePreview, setShowDatePreview] = useState(false);
+  const [, setShowDatePreview] = useState(false);
   const [datePreviewLoading, setDatePreviewLoading] = useState(false);
 
   // Info modal states

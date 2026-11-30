@@ -48,7 +48,7 @@ const MinikubeCard = () => {
     try {
       const response = await axios.post("/stop-minikube/");
       setStatus(response.data.status);
-    } catch (error) {
+    } catch {
       setStatus("Error al detener Minikube.");
     } finally {
       setLoading(false);

@@ -32,8 +32,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  useMediaQuery,
-  useTheme,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -57,12 +55,9 @@ const ExecutePipelineCard = () => {
   const [pipelineFile, setPipelineFile] = useState(null);
   const [pipelineConfig, setPipelineConfig] = useState(null); // JSON parseado
   const [executionLog, setExecutionLog] = useState([]); // Ej. [{ step: "data_cleaning", status: "PENDING", details: null }, ...]
-  const [selectedStep, setSelectedStep] = useState(null); // Para mostrar detalles dinámicos
+  const [, setSelectedStep] = useState(null); // Para mostrar detalles dinámicos
   const [openGridDialog, setOpenGridDialog] = useState(false);
   const [isTimeSeries, setIsTimeSeries] = useState(false); // false = classification, true = time series forecast
-
-  const theme = useTheme();
-  const isLargeScreen = useMediaQuery(theme.breakpoints.up("md"));
 
   const {
     pipelineExecutionInProgress,
@@ -195,7 +190,7 @@ const ExecutePipelineCard = () => {
         if (trainingStep) {
           setOpenGridDialog(true);
         }
-      } catch (error) {
+      } catch {
         setPipelineStatusMessage("Error al parsear el JSON del pipeline_config.");
       }
     };
@@ -318,7 +313,6 @@ const ExecutePipelineCard = () => {
       });
   
       if (response.data.status) {
-        const groupedSteps = getGroupedSteps();
         setExecutionLog((prevLogs) =>
           prevLogs.map((logEntry) => {
             const responseKey = mapStepToResponseKey(logEntry.step);
