@@ -36,16 +36,15 @@ axiosInstance.interceptors.response.use(
   error => {
     if (error.response) {
       // El servidor respondió con un código de estado fuera del rango 2xx
-      return Promise.reject({
-        message: error.response.data?.status || 'Error en la solicitud',
-        response: error.response
-      });
+      const responseError = new Error(error.response.data?.status || 'Error en la solicitud');
+      responseError.response = error.response;
+      return Promise.reject(responseError);
     } else if (error.request) {
       // La solicitud fue hecha pero no se recibió respuesta
-      return Promise.reject({ message: 'No se recibió respuesta del servidor' });
+      return Promise.reject(new Error('No se recibió respuesta del servidor'));
     } else {
       // Algo sucedió al configurar la solicitud
-      return Promise.reject({ message: error.message });
+      return Promise.reject(new Error(error.message));
     }
   }
 );
