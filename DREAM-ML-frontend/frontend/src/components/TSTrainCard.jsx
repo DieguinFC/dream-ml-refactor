@@ -62,6 +62,7 @@ import {
 } from "@mui/icons-material";
 import axios from "../utils/axiosConfig";
 import { AppContext } from "../AppContext";
+import useSplitRatioInputs, { formatToComma } from "../hooks/useSplitRatioInputs";
 import { variableSelectionStyles, infoContent, helperTextStrings } from "../styles/variableSelectionStyles";
 
 const TSTrainCard = () => {
@@ -85,24 +86,18 @@ const TSTrainCard = () => {
   const [algorithm, setAlgorithm] = useState("arima");
   const problemType = "ts_forecasting"; // Para ARIMA
   const [modelName, setModelName] = useState("");
-  const [splitRatios, setSplitRatios] = useState({
-    train: 0.7,
-    val: 0.15,
-    test: 0.15,
-  });
-
-  // Split ratio validation state
-  const [splitRatiosValid, setSplitRatiosValid] = useState(true);
-  const [validationMessage, setValidationMessage] = useState("");
-  const [showValidation, setShowValidation] = useState(false);
-  const [validationTimer, setValidationTimer] = useState(null);
-
-  // Input display values (raw strings for free typing)
-  const [inputDisplayValues, setInputDisplayValues] = useState({
-    train: "0,70",
-    val: "0,15",
-    test: "0,15"
-  });
+  const {
+    splitRatios,
+    splitRatiosValid,
+    validationMessage,
+    showValidation,
+    inputDisplayValues,
+    handleInputFocus,
+    handleInputKeyDown,
+    handleInputChange,
+    handleInputBlur,
+    handleSliderChange,
+  } = useSplitRatioInputs();
 
   // ARIMA specific parameters
   const [forecastHorizon, setForecastHorizon] = useState(12);
@@ -176,16 +171,6 @@ const TSTrainCard = () => {
     "min_child_weight": 1
   });
   //XGBoost Manual parameters
-  const [xgBoostGridParams, setXgboostGridParams] = useState({
-    "n_estimators": [],
-    "max_depth": [],
-    "learning_rate": [],
-    "subsample": [],
-    "colsample_bytree": [],
-    "gamma": [],
-    "min_child_weight": []
-  })
-
   // XGBoost Random Search parameter ranges
   const [xgboostRandomRanges, setXgboostRandomRanges] = useState({
     n_estimators_range: [50, 1000],
@@ -493,8 +478,8 @@ const TSTrainCard = () => {
       }
 
       // Validate context_length and patch_length divisibility
-      const contextLen = parseInt(patchTSMixerParams.context_length);
-      const patchLen = parseInt(patchTSMixerParams.patch_length);
+      const contextLen = Number.parseInt(patchTSMixerParams.context_length);
+      const patchLen = Number.parseInt(patchTSMixerParams.patch_length);
       if (contextLen % patchLen !== 0) {
         warnings.push("Warning: Context length should be divisible by patch length for optimal performance");
       }
@@ -503,30 +488,30 @@ const TSTrainCard = () => {
       const numericParams = ['context_length', 'patch_length', 'patch_stride', 'd_model',
                              'num_layers', 'batch_size', 'epochs', 'early_stopping_patience'];
       numericParams.forEach(param => {
-        if (parseInt(patchTSMixerParams[param]) <= 0) {
+        if (Number.parseInt(patchTSMixerParams[param]) <= 0) {
           warnings.push(`${param} must be a positive integer`);
         }
       });
 
       const floatParams = ['dropout', 'learning_rate'];
       floatParams.forEach(param => {
-        const val = parseFloat(patchTSMixerParams[param]);
+        const val = Number.parseFloat(patchTSMixerParams[param]);
         if (val < 0) {
           warnings.push(`${param} must be non-negative`);
         }
       });
 
       // Validate dropout range
-      if (parseFloat(patchTSMixerParams.dropout) > 1) {
+      if (Number.parseFloat(patchTSMixerParams.dropout) > 1) {
         warnings.push("Dropout must be between 0 and 1");
       }
 
       // Validate advanced params if shown
       if (showPatchTSMixerAdvanced) {
-        if (parseInt(patchTSMixerAdvanced.expansion_factor) <= 0) {
+        if (Number.parseInt(patchTSMixerAdvanced.expansion_factor) <= 0) {
           warnings.push("Expansion factor must be positive");
         }
-        const headDropout = parseFloat(patchTSMixerAdvanced.head_dropout);
+        const headDropout = Number.parseFloat(patchTSMixerAdvanced.head_dropout);
         if (headDropout < 0 || headDropout > 1) {
           warnings.push("Head dropout must be between 0 and 1");
         }
@@ -543,60 +528,6 @@ const TSTrainCard = () => {
 
     setValidationWarnings(warnings);
     return warnings.length === 0;
-  };
-
-  // Utility functions for comma decimal formatting
-  const formatToComma = (value) => {
-    return value.toFixed(2).replace('.', ',');
-  };
-
-  const parseFromComma = (value) => {
-    if (typeof value === 'string') {
-      // Replace comma with period for parsing
-      const normalized = value.replace(',', '.');
-      const parsed = parseFloat(normalized);
-      return isNaN(parsed) ? 0 : parsed;
-    }
-    return value;
-  };
-
-  // Validation function for split ratios with debounce
-  const validateSplitRatios = (ratios) => {
-    // Clear existing timer
-    if (validationTimer) {
-      clearTimeout(validationTimer);
-    }
-
-    // Set new timer for debounced validation
-    const timer = setTimeout(() => {
-      const sum = Math.round((ratios.train + ratios.val + ratios.test) * 100) / 100;
-      const allZeros = ratios.train === 0 && ratios.val === 0 && ratios.test === 0;
-
-      if (allZeros) {
-        setSplitRatiosValid(false);
-        setValidationMessage("Los valores no pueden ser todos ceros");
-        setShowValidation(true);
-      } else if (sum !== 1.0) {
-        setSplitRatiosValid(false);
-        setValidationMessage(`La suma debe ser 1,00 (actual: ${formatToComma(sum)})`);
-        setShowValidation(true);
-      } else {
-        setSplitRatiosValid(true);
-        setValidationMessage("✓ Suma correcta: 1,00");
-        setShowValidation(true);
-      }
-    }, 500);
-
-    setValidationTimer(timer);
-  };
-
-  // Handler for LSTM feature selection (allows selecting target variable) - Phase 4
-  const handleLstmFeatureToggle = (column) => {
-    setLstmSelectedFeatures((prev) =>
-      prev.includes(column)
-        ? prev.filter((item) => item !== column)
-        : [...prev, column]
-    );
   };
 
   // Helper function to determine current state
@@ -655,101 +586,6 @@ const TSTrainCard = () => {
     }
   };
 
-  // Manejar cambios en las proporciones de división del dataset
-  // Handler for input focus (auto-select all text)
-  const handleInputFocus = (name) => (event) => {
-    event.target.select();
-  };
-
-  // Handler for Enter key press (blur to trigger validation)
-  const handleInputKeyDown = (name) => (event) => {
-    if (event.key === 'Enter') {
-      event.target.blur(); // Blur triggers handleInputBlur automatically
-    }
-  };
-
-  // Handler for input changes (free typing with character filtering)
-  const handleInputChange = (name) => (event) => {
-    const inputValue = event.target.value;
-
-    // Filter: only allow digits, comma, and period
-    const filtered = inputValue.replace(/[^0-9.,]/g, '');
-
-    // Update display value only (not splitRatios)
-    setInputDisplayValues(prev => ({
-      ...prev,
-      [name]: filtered
-    }));
-
-    // Do NOT update splitRatios
-    // Do NOT trigger validation
-  };
-
-  // Handler for input blur (validate, parse, clamp, format)
-  const handleInputBlur = (name) => (event) => {
-    const inputValue = inputDisplayValues[name];
-
-    // Check for multiple decimal separators
-    const commaCount = (inputValue.match(/,/g) || []).length;
-    const periodCount = (inputValue.match(/\./g) || []).length;
-    const hasMultipleSeparators = (commaCount + periodCount) > 1;
-
-    // If invalid format, revert to previous value
-    if (hasMultipleSeparators || inputValue.trim() === '') {
-      setInputDisplayValues(prev => ({
-        ...prev,
-        [name]: formatToComma(splitRatios[name])
-      }));
-      return;
-    }
-
-    // Parse value (convert comma to period)
-    const normalized = inputValue.replace(',', '.');
-    const parsed = parseFloat(normalized);
-
-    // If parsing failed, revert to previous value
-    if (isNaN(parsed)) {
-      setInputDisplayValues(prev => ({
-        ...prev,
-        [name]: formatToComma(splitRatios[name])
-      }));
-      return;
-    }
-
-    // Clamp to [0, 1] and round to 2 decimals
-    const clampedValue = Math.max(0, Math.min(1, parsed));
-    const roundedValue = Math.round(clampedValue * 100) / 100;
-
-    // Update numeric state
-    const newRatios = { ...splitRatios, [name]: roundedValue };
-    setSplitRatios(newRatios);
-
-    // Update display state with formatted value
-    setInputDisplayValues(prev => ({
-      ...prev,
-      [name]: formatToComma(roundedValue)
-    }));
-
-    // Trigger validation
-    validateSplitRatios(newRatios);
-  };
-
-  // Handler for slider changes (update both numeric and display states)
-  const handleSliderChange = (name) => (event, newValue) => {
-    // Update numeric state
-    const newRatios = { ...splitRatios, [name]: newValue };
-    setSplitRatios(newRatios);
-
-    // Update display state with formatted value immediately
-    setInputDisplayValues(prev => ({
-      ...prev,
-      [name]: formatToComma(newValue)
-    }));
-
-    // Trigger validation
-    validateSplitRatios(newRatios);
-  };
-
   // Calculate grid search combinations count (client-side with graceful fallback)
   const calculateGridCombinations = () => {
     try {
@@ -765,7 +601,7 @@ const TSTrainCard = () => {
       ];
 
       return counts.reduce((a, b) => a * b, 1);
-    } catch (error) {
+    } catch {
       return null; // Graceful fallback - show "?" in UI
     }
   };
@@ -925,12 +761,12 @@ const TSTrainCard = () => {
     } else if (algorithm === "xgboost"){
       if (optimizationMethod === "manual") {
         finalParams = {
-          n_estimators: parseInt(xgBoostParams.n_estimators),
-          max_depth: parseInt(xgBoostParams.max_depth),
-          learning_rate: parseFloat(xgBoostParams.learning_rate),
-          subsample: parseFloat(xgBoostParams.subsample),
-          gamma: parseFloat(xgBoostParams.gamma),
-          min_child_weight: parseInt(xgBoostParams.min_child_weight)
+          n_estimators: Number.parseInt(xgBoostParams.n_estimators),
+          max_depth: Number.parseInt(xgBoostParams.max_depth),
+          learning_rate: Number.parseFloat(xgBoostParams.learning_rate),
+          subsample: Number.parseFloat(xgBoostParams.subsample),
+          gamma: Number.parseFloat(xgBoostParams.gamma),
+          min_child_weight: Number.parseInt(xgBoostParams.min_child_weight)
         };
       }
     } else if (algorithm === "lstm") {
@@ -946,11 +782,11 @@ const TSTrainCard = () => {
       if (optimizationMethod === "manual") {
         finalParams = {
           lstm_units: parseLstmUnits(lstmManualParams.lstm_units),
-          dropout_rate: parseFloat(lstmManualParams.dropout_rate),
-          recurrent_dropout_rate: parseFloat(lstmManualParams.recurrent_dropout_rate),
-          learning_rate: parseFloat(lstmManualParams.learning_rate),
-          batch_size: parseInt(lstmManualParams.batch_size),
-          epochs: parseInt(lstmManualParams.epochs)
+          dropout_rate: Number.parseFloat(lstmManualParams.dropout_rate),
+          recurrent_dropout_rate: Number.parseFloat(lstmManualParams.recurrent_dropout_rate),
+          learning_rate: Number.parseFloat(lstmManualParams.learning_rate),
+          batch_size: Number.parseInt(lstmManualParams.batch_size),
+          epochs: Number.parseInt(lstmManualParams.epochs)
         };
       }
     }
@@ -1003,22 +839,22 @@ const TSTrainCard = () => {
 
       payload.manual_params = {
         // Essential params (10)
-        context_length: parseInt(patchTSMixerParams.context_length),
-        patch_length: parseInt(patchTSMixerParams.patch_length),
-        patch_stride: parseInt(patchTSMixerParams.patch_stride),
-        d_model: parseInt(patchTSMixerParams.d_model),
-        num_layers: parseInt(patchTSMixerParams.num_layers),
-        dropout: parseFloat(patchTSMixerParams.dropout),
-        learning_rate: parseFloat(patchTSMixerParams.learning_rate),
-        batch_size: parseInt(patchTSMixerParams.batch_size),
-        epochs: parseInt(patchTSMixerParams.epochs),
-        early_stopping_patience: parseInt(patchTSMixerParams.early_stopping_patience),
+        context_length: Number.parseInt(patchTSMixerParams.context_length),
+        patch_length: Number.parseInt(patchTSMixerParams.patch_length),
+        patch_stride: Number.parseInt(patchTSMixerParams.patch_stride),
+        d_model: Number.parseInt(patchTSMixerParams.d_model),
+        num_layers: Number.parseInt(patchTSMixerParams.num_layers),
+        dropout: Number.parseFloat(patchTSMixerParams.dropout),
+        learning_rate: Number.parseFloat(patchTSMixerParams.learning_rate),
+        batch_size: Number.parseInt(patchTSMixerParams.batch_size),
+        epochs: Number.parseInt(patchTSMixerParams.epochs),
+        early_stopping_patience: Number.parseInt(patchTSMixerParams.early_stopping_patience),
       };
 
       // Include advanced params if shown (9)
       if (showPatchTSMixerAdvanced) {
-        payload.manual_params.expansion_factor = parseInt(patchTSMixerAdvanced.expansion_factor);
-        payload.manual_params.head_dropout = parseFloat(patchTSMixerAdvanced.head_dropout);
+        payload.manual_params.expansion_factor = Number.parseInt(patchTSMixerAdvanced.expansion_factor);
+        payload.manual_params.head_dropout = Number.parseFloat(patchTSMixerAdvanced.head_dropout);
         payload.manual_params.mode = patchTSMixerAdvanced.mode;
         payload.manual_params.gated_attn = patchTSMixerAdvanced.gated_attn;
         payload.manual_params.self_attn = patchTSMixerAdvanced.self_attn;
@@ -1044,11 +880,11 @@ const TSTrainCard = () => {
       if (algorithm === "lstm") {
         payload.grid_search_params = {
           lstm_units_options: lstmGridOptions.lstm_units_options.split(',').map(s => JSON.parse(s.trim())),
-          dropout_rate_options: lstmGridOptions.dropout_rate_options.split(',').map(s => parseFloat(s.trim())),
-          recurrent_dropout_rate_options: lstmGridOptions.recurrent_dropout_rate_options.split(',').map(s => parseFloat(s.trim())),
-          learning_rate_options: lstmGridOptions.learning_rate_options.split(',').map(s => parseFloat(s.trim())),
-          batch_size_options: lstmGridOptions.batch_size_options.split(',').map(s => parseInt(s.trim())),
-          epochs_options: lstmGridOptions.epochs_options.split(',').map(s => parseInt(s.trim()))
+          dropout_rate_options: lstmGridOptions.dropout_rate_options.split(',').map(s => Number.parseFloat(s.trim())),
+          recurrent_dropout_rate_options: lstmGridOptions.recurrent_dropout_rate_options.split(',').map(s => Number.parseFloat(s.trim())),
+          learning_rate_options: lstmGridOptions.learning_rate_options.split(',').map(s => Number.parseFloat(s.trim())),
+          batch_size_options: lstmGridOptions.batch_size_options.split(',').map(s => Number.parseInt(s.trim())),
+          epochs_options: lstmGridOptions.epochs_options.split(',').map(s => Number.parseInt(s.trim()))
         };
         payload.enable_memory_profiling = enableMemoryProfiling;
         payload.grid_warning_threshold = gridWarningThreshold;
@@ -1099,7 +935,7 @@ const TSTrainCard = () => {
     try {
       const response = await axios.post("/ts/train-model/", formData);
       // Extract data from response
-      const { status, model_path, metrics, mlflow_ui, run_id } = response.data;
+      const { status, model_path, metrics } = response.data;
       if (status === "success"){
         let successMessage = "✅ Modelo entrenado correctamente.";
     
@@ -1200,18 +1036,18 @@ const TSTrainCard = () => {
 
     // Validar manual params si es modo manual
     if (optimizationMethod === "manual") {
-      const dropout = parseFloat(lstmManualParams.dropout_rate);
-      const recurrentDropout = parseFloat(lstmManualParams.recurrent_dropout_rate);
-      const lr = parseFloat(lstmManualParams.learning_rate);
-      const batch = parseInt(lstmManualParams.batch_size);
-      const epochs = parseInt(lstmManualParams.epochs);
+      const dropout = Number.parseFloat(lstmManualParams.dropout_rate);
+      const recurrentDropout = Number.parseFloat(lstmManualParams.recurrent_dropout_rate);
+      const lr = Number.parseFloat(lstmManualParams.learning_rate);
+      const batch = Number.parseInt(lstmManualParams.batch_size);
+      const epochs = Number.parseInt(lstmManualParams.epochs);
 
       return (
-        !isNaN(dropout) && dropout >= 0 && dropout <= 0.8 &&
-        !isNaN(recurrentDropout) && recurrentDropout >= 0 && recurrentDropout <= 0.8 &&
-        !isNaN(lr) && lr > 0 &&
-        !isNaN(batch) && batch > 0 &&
-        !isNaN(epochs) && epochs >= 10 && epochs <= 500
+        !Number.isNaN(dropout) && dropout >= 0 && dropout <= 0.8 &&
+        !Number.isNaN(recurrentDropout) && recurrentDropout >= 0 && recurrentDropout <= 0.8 &&
+        !Number.isNaN(lr) && lr > 0 &&
+        !Number.isNaN(batch) && batch > 0 &&
+        !Number.isNaN(epochs) && epochs >= 10 && epochs <= 500
       );
     }
 
@@ -1641,7 +1477,7 @@ const TSTrainCard = () => {
             type="number"
             placeholder="Número de períodos a pronosticar"
             value={forecastHorizon}
-            onChange={(e) => setForecastHorizon(parseInt(e.target.value) || 12)}
+            onChange={(e) => setForecastHorizon(Number.parseInt(e.target.value) || 12)}
             slotProps={{
               input: {
                 min: 1,
@@ -1706,7 +1542,7 @@ const TSTrainCard = () => {
                 type="number"
                 label="Número de iteraciones"
                 value={nRandomIterations}
-                onChange={(e) => setNRandomIterations(Math.max(1, Math.min(1000, parseInt(e.target.value) || 100)))}
+                onChange={(e) => setNRandomIterations(Math.max(1, Math.min(1000, Number.parseInt(e.target.value) || 100)))}
                 slotProps={{
                   input: {
                     min: 1,
@@ -1731,7 +1567,7 @@ const TSTrainCard = () => {
                 value={bayesianConfig.n_trials}
                 onChange={(e) => setBayesianConfig({
                   ...bayesianConfig,
-                  n_trials: parseInt(e.target.value) || 50
+                  n_trials: Number.parseInt(e.target.value) || 50
                 })}
                 slotProps={{
                   input: {
@@ -1768,7 +1604,7 @@ const TSTrainCard = () => {
                       value={bayesianConfig.n_initial_points}
                       onChange={(e) => setBayesianConfig({
                         ...bayesianConfig,
-                        n_initial_points: Math.max(1, parseInt(e.target.value) || 10)
+                        n_initial_points: Math.max(1, Number.parseInt(e.target.value) || 10)
                       })}
                       slotProps={{ input: { min: 1 } }}
                       helperText="Número de evaluaciones aleatorias antes de iniciar optimización"
@@ -1804,7 +1640,7 @@ const TSTrainCard = () => {
                       value={bayesianConfig.max_memory_mb || ""}
                       onChange={(e) => setBayesianConfig({
                         ...bayesianConfig,
-                        max_memory_mb: e.target.value ? parseInt(e.target.value) : null
+                        max_memory_mb: e.target.value ? Number.parseInt(e.target.value) : null
                       })}
                       slotProps={{ input: { min: 100 } }}
                       helperText="Límite de memoria en MB (vacío = sin límite)"
@@ -1819,7 +1655,7 @@ const TSTrainCard = () => {
                       value={bayesianConfig.timeout_seconds || ""}
                       onChange={(e) => setBayesianConfig({
                         ...bayesianConfig,
-                        timeout_seconds: e.target.value ? parseInt(e.target.value) : null
+                        timeout_seconds: e.target.value ? Number.parseInt(e.target.value) : null
                       })}
                       slotProps={{ input: { min: 60 } }}
                       helperText="Tiempo máximo de ejecución en segundos (vacío = sin límite)"
@@ -1839,7 +1675,7 @@ const TSTrainCard = () => {
                       value={bayesianConfig.convergence_tolerance ?? ""}
                       onChange={(e) => setBayesianConfig({
                         ...bayesianConfig,
-                        convergence_tolerance: e.target.value ? parseFloat(e.target.value) : null
+                        convergence_tolerance: e.target.value ? Number.parseFloat(e.target.value) : null
                       })}
                       slotProps={{
                         htmlInput: {
@@ -1861,7 +1697,7 @@ const TSTrainCard = () => {
                       value={bayesianConfig.convergence_patience || ""}
                       onChange={(e) => setBayesianConfig({
                         ...bayesianConfig,
-                        convergence_patience: e.target.value ? parseInt(e.target.value) : null
+                        convergence_patience: e.target.value ? Number.parseInt(e.target.value) : null
                       })}
                       slotProps={{
                         input: {
@@ -1909,7 +1745,7 @@ const TSTrainCard = () => {
                           value={arimaBayesianRanges.p.min}
                           onChange={(e) => setArimaBayesianRanges(prev => ({
                             ...prev,
-                            p: { ...prev.p, min: parseInt(e.target.value) || 0 }
+                            p: { ...prev.p, min: Number.parseInt(e.target.value) || 0 }
                           }))}
                           slotProps={{ input: { min: 0, max: 5 } }}
                           size="small"
@@ -1921,7 +1757,7 @@ const TSTrainCard = () => {
                           value={arimaBayesianRanges.p.max}
                           onChange={(e) => setArimaBayesianRanges(prev => ({
                             ...prev,
-                            p: { ...prev.p, max: parseInt(e.target.value) || 3 }
+                            p: { ...prev.p, max: Number.parseInt(e.target.value) || 3 }
                           }))}
                           slotProps={{ input: { min: 0, max: 5 } }}
                           size="small"
@@ -1932,7 +1768,7 @@ const TSTrainCard = () => {
                           value={arimaBayesianRanges.d.min}
                           onChange={(e) => setArimaBayesianRanges(prev => ({
                             ...prev,
-                            d: { ...prev.d, min: parseInt(e.target.value) || 0 }
+                            d: { ...prev.d, min: Number.parseInt(e.target.value) || 0 }
                           }))}
                           slotProps={{ input: { min: 0, max: 2 } }}
                           size="small"
@@ -1944,7 +1780,7 @@ const TSTrainCard = () => {
                           value={arimaBayesianRanges.d.max}
                           onChange={(e) => setArimaBayesianRanges(prev => ({
                             ...prev,
-                            d: { ...prev.d, max: parseInt(e.target.value) || 1 }
+                            d: { ...prev.d, max: Number.parseInt(e.target.value) || 1 }
                           }))}
                           slotProps={{ input: { min: 0, max: 2 } }}
                           size="small"
@@ -1955,7 +1791,7 @@ const TSTrainCard = () => {
                           value={arimaBayesianRanges.q.min}
                           onChange={(e) => setArimaBayesianRanges(prev => ({
                             ...prev,
-                            q: { ...prev.q, min: parseInt(e.target.value) || 0 }
+                            q: { ...prev.q, min: Number.parseInt(e.target.value) || 0 }
                           }))}
                           slotProps={{ input: { min: 0, max: 5 } }}
                           size="small"
@@ -1967,7 +1803,7 @@ const TSTrainCard = () => {
                           value={arimaBayesianRanges.q.max}
                           onChange={(e) => setArimaBayesianRanges(prev => ({
                             ...prev,
-                            q: { ...prev.q, max: parseInt(e.target.value) || 3 }
+                            q: { ...prev.q, max: Number.parseInt(e.target.value) || 3 }
                           }))}
                           slotProps={{ input: { min: 0, max: 5 } }}
                           size="small"
@@ -2014,7 +1850,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.P.min}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                P: { ...prev.P, min: parseInt(e.target.value) || 0 }
+                                P: { ...prev.P, min: Number.parseInt(e.target.value) || 0 }
                               }))}
                               slotProps={{ input: { min: 0, max: 3 } }}
                               size="small"
@@ -2025,7 +1861,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.P.max}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                P: { ...prev.P, max: parseInt(e.target.value) || 2 }
+                                P: { ...prev.P, max: Number.parseInt(e.target.value) || 2 }
                               }))}
                               slotProps={{ input: { min: 0, max: 3 } }}
                               size="small"
@@ -2036,7 +1872,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.D.min}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                D: { ...prev.D, min: parseInt(e.target.value) || 0 }
+                                D: { ...prev.D, min: Number.parseInt(e.target.value) || 0 }
                               }))}
                               slotProps={{ input: { min: 0, max: 2 } }}
                               size="small"
@@ -2047,7 +1883,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.D.max}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                D: { ...prev.D, max: parseInt(e.target.value) || 1 }
+                                D: { ...prev.D, max: Number.parseInt(e.target.value) || 1 }
                               }))}
                               slotProps={{ input: { min: 0, max: 2 } }}
                               size="small"
@@ -2058,7 +1894,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.Q.min}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                Q: { ...prev.Q, min: parseInt(e.target.value) || 0 }
+                                Q: { ...prev.Q, min: Number.parseInt(e.target.value) || 0 }
                               }))}
                               slotProps={{ input: { min: 0, max: 3 } }}
                               size="small"
@@ -2069,7 +1905,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.Q.max}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                Q: { ...prev.Q, max: parseInt(e.target.value) || 2 }
+                                Q: { ...prev.Q, max: Number.parseInt(e.target.value) || 2 }
                               }))}
                               slotProps={{ input: { min: 0, max: 3 } }}
                               size="small"
@@ -2080,7 +1916,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.s.min}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                s: { ...prev.s, min: parseInt(e.target.value) || 2 }
+                                s: { ...prev.s, min: Number.parseInt(e.target.value) || 2 }
                               }))}
                               slotProps={{ input: { min: 2, max: 24 } }}
                               size="small"
@@ -2092,7 +1928,7 @@ const TSTrainCard = () => {
                               value={arimaBayesianRanges.s.max}
                               onChange={(e) => setArimaBayesianRanges(prev => ({
                                 ...prev,
-                                s: { ...prev.s, max: parseInt(e.target.value) || 24 }
+                                s: { ...prev.s, max: Number.parseInt(e.target.value) || 24 }
                               }))}
                               slotProps={{ input: { min: 2, max: 24 } }}
                               size="small"
@@ -2315,7 +2151,7 @@ const TSTrainCard = () => {
                                   value={val}
                                   onChange={(e) => {
                                     const newP = [...arimaGridSearchParams.p];
-                                    newP[idx] = parseInt(e.target.value) || 0;
+                                    newP[idx] = Number.parseInt(e.target.value) || 0;
                                     setArimaGridSearchParams({ ...arimaGridSearchParams, p: newP });
                                   }}
                                   style={{ width: "60px", padding: "4px" }}
@@ -2360,7 +2196,7 @@ const TSTrainCard = () => {
                                   value={val}
                                   onChange={(e) => {
                                     const newD = [...arimaGridSearchParams.d];
-                                    newD[idx] = parseInt(e.target.value) || 0;
+                                    newD[idx] = Number.parseInt(e.target.value) || 0;
                                     setArimaGridSearchParams({ ...arimaGridSearchParams, d: newD });
                                   }}
                                   style={{ width: "60px", padding: "4px" }}
@@ -2405,7 +2241,7 @@ const TSTrainCard = () => {
                                   value={val}
                                   onChange={(e) => {
                                     const newQ = [...arimaGridSearchParams.q];
-                                    newQ[idx] = parseInt(e.target.value) || 0;
+                                    newQ[idx] = Number.parseInt(e.target.value) || 0;
                                     setArimaGridSearchParams({ ...arimaGridSearchParams, q: newQ });
                                   }}
                                   style={{ width: "60px", padding: "4px" }}
@@ -2475,7 +2311,7 @@ const TSTrainCard = () => {
                                   disabled={!useSeasonalParamsHT}
                                   onChange={(e) => {
                                     const newP = [...arimaGridSearchParams.P];
-                                    newP[idx] = parseInt(e.target.value) || 0;
+                                    newP[idx] = Number.parseInt(e.target.value) || 0;
                                     setArimaGridSearchParams({ ...arimaGridSearchParams, P: newP });
                                   }}
                                   style={{ width: "60px", padding: "4px", backgroundColor: useSeasonalParamsHT ? "white" : "#f0f0f0" }}
@@ -2523,7 +2359,7 @@ const TSTrainCard = () => {
                                   disabled={!useSeasonalParamsHT}
                                   onChange={(e) => {
                                     const newD = [...arimaGridSearchParams.D];
-                                    newD[idx] = parseInt(e.target.value) || 0;
+                                    newD[idx] = Number.parseInt(e.target.value) || 0;
                                     setArimaGridSearchParams({ ...arimaGridSearchParams, D: newD });
                                   }}
                                   style={{ width: "60px", padding: "4px", backgroundColor: useSeasonalParamsHT ? "white" : "#f0f0f0" }}
@@ -2571,7 +2407,7 @@ const TSTrainCard = () => {
                                   disabled={!useSeasonalParamsHT}
                                   onChange={(e) => {
                                     const newQ = [...arimaGridSearchParams.Q];
-                                    newQ[idx] = parseInt(e.target.value) || 0;
+                                    newQ[idx] = Number.parseInt(e.target.value) || 0;
                                     setArimaGridSearchParams({ ...arimaGridSearchParams, Q: newQ });
                                   }}
                                   style={{ width: "60px", padding: "4px", backgroundColor: useSeasonalParamsHT ? "white" : "#f0f0f0" }}
@@ -2620,7 +2456,7 @@ const TSTrainCard = () => {
                                   placeholder="null"
                                   onChange={(e) => {
                                     const newS = [...arimaGridSearchParams.s];
-                                    newS[idx] = e.target.value === "" ? null : parseInt(e.target.value) || 0;
+                                    newS[idx] = e.target.value === "" ? null : Number.parseInt(e.target.value) || 0;
                                     setArimaGridSearchParams({ ...arimaGridSearchParams, s: newS });
                                   }}
                                   style={{ width: "60px", padding: "4px", backgroundColor: useSeasonalParamsHT ? "white" : "#f0f0f0" }}
@@ -2848,7 +2684,7 @@ const TSTrainCard = () => {
                       value={arimaRandomRanges.p_range[0]}
                       onChange={(e) => setArimaRandomRanges(prev => ({
                         ...prev,
-                        p_range: [parseInt(e.target.value) || 0, prev.p_range[1]]
+                        p_range: [Number.parseInt(e.target.value) || 0, prev.p_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 5 }
@@ -2861,7 +2697,7 @@ const TSTrainCard = () => {
                       value={arimaRandomRanges.p_range[1]}
                       onChange={(e) => setArimaRandomRanges(prev => ({
                         ...prev,
-                        p_range: [prev.p_range[0], parseInt(e.target.value) || 4]
+                        p_range: [prev.p_range[0], Number.parseInt(e.target.value) || 4]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 5 }
@@ -2874,7 +2710,7 @@ const TSTrainCard = () => {
                       value={arimaRandomRanges.d_range[0]}
                       onChange={(e) => setArimaRandomRanges(prev => ({
                         ...prev,
-                        d_range: [parseInt(e.target.value) || 0, prev.d_range[1]]
+                        d_range: [Number.parseInt(e.target.value) || 0, prev.d_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 3 }
@@ -2887,7 +2723,7 @@ const TSTrainCard = () => {
                       value={arimaRandomRanges.d_range[1]}
                       onChange={(e) => setArimaRandomRanges(prev => ({
                         ...prev,
-                        d_range: [prev.d_range[0], parseInt(e.target.value) || 3]
+                        d_range: [prev.d_range[0], Number.parseInt(e.target.value) || 3]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 3 }
@@ -2900,7 +2736,7 @@ const TSTrainCard = () => {
                       value={arimaRandomRanges.q_range[0]}
                       onChange={(e) => setArimaRandomRanges(prev => ({
                         ...prev,
-                        q_range: [parseInt(e.target.value) || 0, prev.q_range[1]]
+                        q_range: [Number.parseInt(e.target.value) || 0, prev.q_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 5 }
@@ -2913,7 +2749,7 @@ const TSTrainCard = () => {
                       value={arimaRandomRanges.q_range[1]}
                       onChange={(e) => setArimaRandomRanges(prev => ({
                         ...prev,
-                        q_range: [prev.q_range[0], parseInt(e.target.value) || 4]
+                        q_range: [prev.q_range[0], Number.parseInt(e.target.value) || 4]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 5 }
@@ -2943,7 +2779,7 @@ const TSTrainCard = () => {
                         value={arimaRandomRanges.seasonal_P_range[0]}
                         onChange={(e) => setArimaRandomRanges(prev => ({
                           ...prev,
-                          seasonal_P_range: [parseInt(e.target.value) || 0, prev.seasonal_P_range[1]]
+                          seasonal_P_range: [Number.parseInt(e.target.value) || 0, prev.seasonal_P_range[1]]
                         }))}
                         slotProps={{
                           input: { min: 0, max: 3 }
@@ -2956,7 +2792,7 @@ const TSTrainCard = () => {
                         value={arimaRandomRanges.seasonal_P_range[1]}
                         onChange={(e) => setArimaRandomRanges(prev => ({
                           ...prev,
-                          seasonal_P_range: [prev.seasonal_P_range[0], parseInt(e.target.value) || 3]
+                          seasonal_P_range: [prev.seasonal_P_range[0], Number.parseInt(e.target.value) || 3]
                         }))}
                         slotProps={{
                           input: { min: 0, max: 3 }
@@ -2969,7 +2805,7 @@ const TSTrainCard = () => {
                         value={arimaRandomRanges.seasonal_D_range[0]}
                         onChange={(e) => setArimaRandomRanges(prev => ({
                           ...prev,
-                          seasonal_D_range: [parseInt(e.target.value) || 0, prev.seasonal_D_range[1]]
+                          seasonal_D_range: [Number.parseInt(e.target.value) || 0, prev.seasonal_D_range[1]]
                         }))}
                         slotProps={{
                           input: { min: 0, max: 3 }
@@ -2982,7 +2818,7 @@ const TSTrainCard = () => {
                         value={arimaRandomRanges.seasonal_D_range[1]}
                         onChange={(e) => setArimaRandomRanges(prev => ({
                           ...prev,
-                          seasonal_D_range: [prev.seasonal_D_range[0], parseInt(e.target.value) || 3]
+                          seasonal_D_range: [prev.seasonal_D_range[0], Number.parseInt(e.target.value) || 3]
                         }))}
                         slotProps={{
                           input: { min: 0, max: 3 }
@@ -2995,7 +2831,7 @@ const TSTrainCard = () => {
                         value={arimaRandomRanges.seasonal_Q_range[0]}
                         onChange={(e) => setArimaRandomRanges(prev => ({
                           ...prev,
-                          seasonal_Q_range: [parseInt(e.target.value) || 0, prev.seasonal_Q_range[1]]
+                          seasonal_Q_range: [Number.parseInt(e.target.value) || 0, prev.seasonal_Q_range[1]]
                         }))}
                         slotProps={{
                           input: { min: 0, max: 3 }
@@ -3008,7 +2844,7 @@ const TSTrainCard = () => {
                         value={arimaRandomRanges.seasonal_Q_range[1]}
                         onChange={(e) => setArimaRandomRanges(prev => ({
                           ...prev,
-                          seasonal_Q_range: [prev.seasonal_Q_range[0], parseInt(e.target.value) || 3]
+                          seasonal_Q_range: [prev.seasonal_Q_range[0], Number.parseInt(e.target.value) || 3]
                         }))}
                         slotProps={{
                           input: { min: 0, max: 3 }
@@ -3093,7 +2929,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.n_estimators_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        n_estimators_range: [parseInt(e.target.value) || 50, prev.n_estimators_range[1]]
+                        n_estimators_range: [Number.parseInt(e.target.value) || 50, prev.n_estimators_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 1, max: 2000 }
@@ -3107,7 +2943,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.n_estimators_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        n_estimators_range: [prev.n_estimators_range[0], parseInt(e.target.value) || 1000]
+                        n_estimators_range: [prev.n_estimators_range[0], Number.parseInt(e.target.value) || 1000]
                       }))}
                       slotProps={{
                         input: { min: 1, max: 2000 }
@@ -3120,7 +2956,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.max_depth_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        max_depth_range: [parseInt(e.target.value) || 1, prev.max_depth_range[1]]
+                        max_depth_range: [Number.parseInt(e.target.value) || 1, prev.max_depth_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 1, max: 20 }
@@ -3134,7 +2970,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.max_depth_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        max_depth_range: [prev.max_depth_range[0], parseInt(e.target.value) || 10]
+                        max_depth_range: [prev.max_depth_range[0], Number.parseInt(e.target.value) || 10]
                       }))}
                       slotProps={{
                         input: { min: 1, max: 20 }
@@ -3148,7 +2984,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.learning_rate_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        learning_rate_range: [parseFloat(e.target.value) || 0.001, prev.learning_rate_range[1]]
+                        learning_rate_range: [Number.parseFloat(e.target.value) || 0.001, prev.learning_rate_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0.001, max: 1, step: 0.001 }
@@ -3163,7 +2999,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.learning_rate_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        learning_rate_range: [prev.learning_rate_range[0], parseFloat(e.target.value) || 0.3]
+                        learning_rate_range: [prev.learning_rate_range[0], Number.parseFloat(e.target.value) || 0.3]
                       }))}
                       slotProps={{
                         input: { min: 0.001, max: 1, step: 0.001 }
@@ -3177,7 +3013,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.subsample_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        subsample_range: [parseFloat(e.target.value) || 0.1, prev.subsample_range[1]]
+                        subsample_range: [Number.parseFloat(e.target.value) || 0.1, prev.subsample_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0.1, max: 1, step: 0.01 }
@@ -3192,7 +3028,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.subsample_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        subsample_range: [prev.subsample_range[0], parseFloat(e.target.value) || 1.0]
+                        subsample_range: [prev.subsample_range[0], Number.parseFloat(e.target.value) || 1.0]
                       }))}
                       slotProps={{
                         input: { min: 0.1, max: 1, step: 0.01 }
@@ -3206,7 +3042,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.colsample_bytree_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        colsample_bytree_range: [parseFloat(e.target.value) || 0.1, prev.colsample_bytree_range[1]]
+                        colsample_bytree_range: [Number.parseFloat(e.target.value) || 0.1, prev.colsample_bytree_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0.1, max: 1, step: 0.01 }
@@ -3221,7 +3057,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.colsample_bytree_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        colsample_bytree_range: [prev.colsample_bytree_range[0], parseFloat(e.target.value) || 1.0]
+                        colsample_bytree_range: [prev.colsample_bytree_range[0], Number.parseFloat(e.target.value) || 1.0]
                       }))}
                       slotProps={{
                         input: { min: 0.1, max: 1, step: 0.01 }
@@ -3235,7 +3071,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.gamma_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        gamma_range: [parseFloat(e.target.value) || 0, prev.gamma_range[1]]
+                        gamma_range: [Number.parseFloat(e.target.value) || 0, prev.gamma_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 10, step: 0.1 }
@@ -3250,7 +3086,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.gamma_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        gamma_range: [prev.gamma_range[0], parseFloat(e.target.value) || 5.0]
+                        gamma_range: [prev.gamma_range[0], Number.parseFloat(e.target.value) || 5.0]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 10, step: 0.1 }
@@ -3263,7 +3099,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.min_child_weight_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        min_child_weight_range: [parseInt(e.target.value) || 1, prev.min_child_weight_range[1]]
+                        min_child_weight_range: [Number.parseInt(e.target.value) || 1, prev.min_child_weight_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 1, max: 20 }
@@ -3277,7 +3113,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.min_child_weight_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        min_child_weight_range: [prev.min_child_weight_range[0], parseInt(e.target.value) || 10]
+                        min_child_weight_range: [prev.min_child_weight_range[0], Number.parseInt(e.target.value) || 10]
                       }))}
                       slotProps={{
                         input: { min: 1, max: 20 }
@@ -3291,7 +3127,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.reg_alpha_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        reg_alpha_range: [parseFloat(e.target.value) || 0, prev.reg_alpha_range[1]]
+                        reg_alpha_range: [Number.parseFloat(e.target.value) || 0, prev.reg_alpha_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 10, step: 0.01 }
@@ -3306,7 +3142,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.reg_alpha_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        reg_alpha_range: [prev.reg_alpha_range[0], parseFloat(e.target.value) || 1.0]
+                        reg_alpha_range: [prev.reg_alpha_range[0], Number.parseFloat(e.target.value) || 1.0]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 10, step: 0.01 }
@@ -3320,7 +3156,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.reg_lambda_range[0]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        reg_lambda_range: [parseFloat(e.target.value) || 0, prev.reg_lambda_range[1]]
+                        reg_lambda_range: [Number.parseFloat(e.target.value) || 0, prev.reg_lambda_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 10, step: 0.01 }
@@ -3335,7 +3171,7 @@ const TSTrainCard = () => {
                       value={xgboostRandomRanges.reg_lambda_range[1]}
                       onChange={(e) => setXgboostRandomRanges(prev => ({
                         ...prev,
-                        reg_lambda_range: [prev.reg_lambda_range[0], parseFloat(e.target.value) || 1.0]
+                        reg_lambda_range: [prev.reg_lambda_range[0], Number.parseFloat(e.target.value) || 1.0]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 10, step: 0.01 }
@@ -3375,7 +3211,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.n_estimators.min}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            n_estimators: { ...prev.n_estimators, min: parseInt(e.target.value) || 50 }
+                            n_estimators: { ...prev.n_estimators, min: Number.parseInt(e.target.value) || 50 }
                           }))}
                           slotProps={{ input: { min: 10, max: 1000 } }}
                           size="small"
@@ -3387,7 +3223,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.n_estimators.max}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            n_estimators: { ...prev.n_estimators, max: parseInt(e.target.value) || 500 }
+                            n_estimators: { ...prev.n_estimators, max: Number.parseInt(e.target.value) || 500 }
                           }))}
                           slotProps={{ input: { min: 10, max: 1000 } }}
                           size="small"
@@ -3398,7 +3234,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.max_depth.min}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            max_depth: { ...prev.max_depth, min: parseInt(e.target.value) || 3 }
+                            max_depth: { ...prev.max_depth, min: Number.parseInt(e.target.value) || 3 }
                           }))}
                           slotProps={{ input: { min: 1, max: 15 } }}
                           size="small"
@@ -3410,7 +3246,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.max_depth.max}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            max_depth: { ...prev.max_depth, max: parseInt(e.target.value) || 10 }
+                            max_depth: { ...prev.max_depth, max: Number.parseInt(e.target.value) || 10 }
                           }))}
                           slotProps={{ input: { min: 1, max: 15 } }}
                           size="small"
@@ -3421,7 +3257,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.min_child_weight.min}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            min_child_weight: { ...prev.min_child_weight, min: parseInt(e.target.value) || 1 }
+                            min_child_weight: { ...prev.min_child_weight, min: Number.parseInt(e.target.value) || 1 }
                           }))}
                           slotProps={{ input: { min: 1, max: 20 } }}
                           size="small"
@@ -3432,7 +3268,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.min_child_weight.max}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            min_child_weight: { ...prev.min_child_weight, max: parseInt(e.target.value) || 10 }
+                            min_child_weight: { ...prev.min_child_weight, max: Number.parseInt(e.target.value) || 10 }
                           }))}
                           slotProps={{ input: { min: 1, max: 20 } }}
                           size="small"
@@ -3451,7 +3287,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.learning_rate.min}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            learning_rate: { ...prev.learning_rate, min: parseFloat(e.target.value) || 0.001 }
+                            learning_rate: { ...prev.learning_rate, min: Number.parseFloat(e.target.value) || 0.001 }
                           }))}
                           slotProps={{ input: { min: 0.0001, max: 1, step: 0.001 } }}
                           size="small"
@@ -3463,7 +3299,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.learning_rate.max}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            learning_rate: { ...prev.learning_rate, max: parseFloat(e.target.value) || 0.1 }
+                            learning_rate: { ...prev.learning_rate, max: Number.parseFloat(e.target.value) || 0.1 }
                           }))}
                           slotProps={{ input: { min: 0.0001, max: 1, step: 0.001 } }}
                           size="small"
@@ -3491,7 +3327,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.subsample.min}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            subsample: { ...prev.subsample, min: parseFloat(e.target.value) || 0.5 }
+                            subsample: { ...prev.subsample, min: Number.parseFloat(e.target.value) || 0.5 }
                           }))}
                           slotProps={{ input: { min: 0.1, max: 1.0, step: 0.1 } }}
                           size="small"
@@ -3503,7 +3339,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.subsample.max}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            subsample: { ...prev.subsample, max: parseFloat(e.target.value) || 1.0 }
+                            subsample: { ...prev.subsample, max: Number.parseFloat(e.target.value) || 1.0 }
                           }))}
                           slotProps={{ input: { min: 0.1, max: 1.0, step: 0.1 } }}
                           size="small"
@@ -3515,7 +3351,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.colsample_bytree.min}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            colsample_bytree: { ...prev.colsample_bytree, min: parseFloat(e.target.value) || 0.5 }
+                            colsample_bytree: { ...prev.colsample_bytree, min: Number.parseFloat(e.target.value) || 0.5 }
                           }))}
                           slotProps={{ input: { min: 0.1, max: 1.0, step: 0.1 } }}
                           size="small"
@@ -3527,7 +3363,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.colsample_bytree.max}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            colsample_bytree: { ...prev.colsample_bytree, max: parseFloat(e.target.value) || 1.0 }
+                            colsample_bytree: { ...prev.colsample_bytree, max: Number.parseFloat(e.target.value) || 1.0 }
                           }))}
                           slotProps={{ input: { min: 0.1, max: 1.0, step: 0.1 } }}
                           size="small"
@@ -3539,7 +3375,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.gamma.min}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            gamma: { ...prev.gamma, min: parseFloat(e.target.value) || 0.0 }
+                            gamma: { ...prev.gamma, min: Number.parseFloat(e.target.value) || 0.0 }
                           }))}
                           slotProps={{ input: { min: 0, max: 5, step: 0.1 } }}
                           size="small"
@@ -3551,7 +3387,7 @@ const TSTrainCard = () => {
                           value={xgboostBayesianRanges.gamma.max}
                           onChange={(e) => setXgboostBayesianRanges(prev => ({
                             ...prev,
-                            gamma: { ...prev.gamma, max: parseFloat(e.target.value) || 1.0 }
+                            gamma: { ...prev.gamma, max: Number.parseFloat(e.target.value) || 1.0 }
                           }))}
                           slotProps={{ input: { min: 0, max: 5, step: 0.1 } }}
                           size="small"
@@ -3578,7 +3414,7 @@ const TSTrainCard = () => {
                     type="number"
                     label="n_estimators"
                     value={xgBoostParams.n_estimators}
-                    onChange={(e) => setXgboostParams({ ...xgBoostParams, n_estimators: parseInt(e.target.value) || 0 })}
+                    onChange={(e) => setXgboostParams({ ...xgBoostParams, n_estimators: Number.parseInt(e.target.value) || 0 })}
                     slotProps={{
                       input: {
                         min: 0
@@ -3594,7 +3430,7 @@ const TSTrainCard = () => {
                     type="number"
                     label="max_depth"
                     value={xgBoostParams.max_depth}
-                    onChange={(e) => setXgboostParams({ ...xgBoostParams, max_depth: Math.max(1, parseInt(e.target.value) || 6) })}
+                    onChange={(e) => setXgboostParams({ ...xgBoostParams, max_depth: Math.max(1, Number.parseInt(e.target.value) || 6) })}
                     slotProps={{
                       input: {
                         min: 1
@@ -3622,8 +3458,8 @@ const TSTrainCard = () => {
                       type="number"
                       value={xgBoostParams.learning_rate}
                       onChange={(e) => {
-                        const val = parseFloat(e.target.value);
-                        if (!isNaN(val) && val >= 0.001 && val <= 0.999) {
+                        const val = Number.parseFloat(e.target.value);
+                        if (!Number.isNaN(val) && val >= 0.001 && val <= 0.999) {
                           setXgboostParams({ ...xgBoostParams, learning_rate: val });
                         }
                       }}
@@ -3656,8 +3492,8 @@ const TSTrainCard = () => {
                       type="number"
                       value={xgBoostParams.subsample}
                       onChange={(e) => {
-                        const val = parseFloat(e.target.value);
-                        if (!isNaN(val) && val >= 0.00 && val <= 1.00) {
+                        const val = Number.parseFloat(e.target.value);
+                        if (!Number.isNaN(val) && val >= 0.00 && val <= 1.00) {
                           setXgboostParams({ ...xgBoostParams, subsample: val });
                         }
                       }}
@@ -3678,7 +3514,7 @@ const TSTrainCard = () => {
                     type="number"
                     label="gamma"
                     value={xgBoostParams.gamma}
-                    onChange={(e) => setXgboostParams({ ...xgBoostParams, gamma: Math.max(0.0, parseFloat(e.target.value) || 0.0) })}
+                    onChange={(e) => setXgboostParams({ ...xgBoostParams, gamma: Math.max(0.0, Number.parseFloat(e.target.value) || 0.0) })}
                     slotProps={{
                       input: {
                         step: 0.01,
@@ -3695,7 +3531,7 @@ const TSTrainCard = () => {
                     type="number"
                     label="min_child_weight"
                     value={xgBoostParams.min_child_weight}
-                    onChange={(e) => setXgboostParams({ ...xgBoostParams, min_child_weight: Math.max(1, parseInt(e.target.value) || 1) })}
+                    onChange={(e) => setXgboostParams({ ...xgBoostParams, min_child_weight: Math.max(1, Number.parseInt(e.target.value) || 1) })}
                     slotProps={{
                       input: {
                         min: 1
@@ -3746,7 +3582,7 @@ const TSTrainCard = () => {
                 fullWidth
                 type="number"
                 value={sequenceLength}
-                onChange={(e) => setSequenceLength(Math.max(1, parseInt(e.target.value) || 10))}
+                onChange={(e) => setSequenceLength(Math.max(1, Number.parseInt(e.target.value) || 10))}
                 slotProps={{
                   input: {
                     min: 1,
@@ -3764,7 +3600,7 @@ const TSTrainCard = () => {
                 fullWidth
                 type="number"
                 value={earlyStoppingPatience}
-                onChange={(e) => setEarlyStoppingPatience(Math.max(1, parseInt(e.target.value) || 20))}
+                onChange={(e) => setEarlyStoppingPatience(Math.max(1, Number.parseInt(e.target.value) || 20))}
                 slotProps={{
                   input: {
                     min: 1,
@@ -3972,7 +3808,7 @@ const TSTrainCard = () => {
                     type="number"
                     label="Grid Warning Threshold"
                     value={gridWarningThreshold}
-                    onChange={(e) => setGridWarningThreshold(Math.max(1, parseInt(e.target.value) || 50))}
+                    onChange={(e) => setGridWarningThreshold(Math.max(1, Number.parseInt(e.target.value) || 50))}
                     slotProps={{
                       input: {
                         min: 1,
@@ -4036,7 +3872,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.dropout_rate_range[0]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        dropout_rate_range: [parseFloat(e.target.value) || 0, prev.dropout_rate_range[1]]
+                        dropout_rate_range: [Number.parseFloat(e.target.value) || 0, prev.dropout_rate_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 0.8, step: 0.05 }
@@ -4051,7 +3887,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.dropout_rate_range[1]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        dropout_rate_range: [prev.dropout_rate_range[0], parseFloat(e.target.value) || 0.5]
+                        dropout_rate_range: [prev.dropout_rate_range[0], Number.parseFloat(e.target.value) || 0.5]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 0.8, step: 0.05 }
@@ -4065,7 +3901,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.recurrent_dropout_rate_range[0]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        recurrent_dropout_rate_range: [parseFloat(e.target.value) || 0, prev.recurrent_dropout_rate_range[1]]
+                        recurrent_dropout_rate_range: [Number.parseFloat(e.target.value) || 0, prev.recurrent_dropout_rate_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 0.8, step: 0.05 }
@@ -4080,7 +3916,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.recurrent_dropout_rate_range[1]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        recurrent_dropout_rate_range: [prev.recurrent_dropout_rate_range[0], parseFloat(e.target.value) || 0.5]
+                        recurrent_dropout_rate_range: [prev.recurrent_dropout_rate_range[0], Number.parseFloat(e.target.value) || 0.5]
                       }))}
                       slotProps={{
                         input: { min: 0, max: 0.8, step: 0.05 }
@@ -4094,7 +3930,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.learning_rate_range[0]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        learning_rate_range: [parseFloat(e.target.value) || 0.0001, prev.learning_rate_range[1]]
+                        learning_rate_range: [Number.parseFloat(e.target.value) || 0.0001, prev.learning_rate_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 0.0001, max: 0.1, step: 0.0001 }
@@ -4109,7 +3945,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.learning_rate_range[1]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        learning_rate_range: [prev.learning_rate_range[0], parseFloat(e.target.value) || 0.01]
+                        learning_rate_range: [prev.learning_rate_range[0], Number.parseFloat(e.target.value) || 0.01]
                       }))}
                       slotProps={{
                         input: { min: 0.0001, max: 0.1, step: 0.001 }
@@ -4135,7 +3971,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.epochs_range[0]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        epochs_range: [parseInt(e.target.value) || 50, prev.epochs_range[1]]
+                        epochs_range: [Number.parseInt(e.target.value) || 50, prev.epochs_range[1]]
                       }))}
                       slotProps={{
                         input: { min: 10, max: 500 }
@@ -4149,7 +3985,7 @@ const TSTrainCard = () => {
                       value={lstmRandomRanges.epochs_range[1]}
                       onChange={(e) => setLstmRandomRanges(prev => ({
                         ...prev,
-                        epochs_range: [prev.epochs_range[0], parseInt(e.target.value) || 300]
+                        epochs_range: [prev.epochs_range[0], Number.parseInt(e.target.value) || 300]
                       }))}
                       slotProps={{
                         input: { min: 10, max: 500 }
@@ -4252,7 +4088,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.epochs.min}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            epochs: { ...prev.epochs, min: parseInt(e.target.value) || 30 }
+                            epochs: { ...prev.epochs, min: Number.parseInt(e.target.value) || 30 }
                           }))}
                           slotProps={{ input: { min: 10, max: 500 } }}
                           size="small"
@@ -4264,7 +4100,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.epochs.max}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            epochs: { ...prev.epochs, max: parseInt(e.target.value) || 100 }
+                            epochs: { ...prev.epochs, max: Number.parseInt(e.target.value) || 100 }
                           }))}
                           slotProps={{ input: { min: 10, max: 500 } }}
                           size="small"
@@ -4276,7 +4112,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.time_steps.min}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            time_steps: { ...prev.time_steps, min: parseInt(e.target.value) || 5 }
+                            time_steps: { ...prev.time_steps, min: Number.parseInt(e.target.value) || 5 }
                           }))}
                           slotProps={{ input: { min: 1, max: 100 } }}
                           size="small"
@@ -4288,7 +4124,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.time_steps.max}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            time_steps: { ...prev.time_steps, max: parseInt(e.target.value) || 30 }
+                            time_steps: { ...prev.time_steps, max: Number.parseInt(e.target.value) || 30 }
                           }))}
                           slotProps={{ input: { min: 1, max: 100 } }}
                           size="small"
@@ -4309,7 +4145,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.dropout_rate.min}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            dropout_rate: { ...prev.dropout_rate, min: parseFloat(e.target.value) || 0.1 }
+                            dropout_rate: { ...prev.dropout_rate, min: Number.parseFloat(e.target.value) || 0.1 }
                           }))}
                           slotProps={{ input: { min: 0, max: 1, step: 0.01 } }}
                           size="small"
@@ -4322,7 +4158,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.dropout_rate.max}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            dropout_rate: { ...prev.dropout_rate, max: parseFloat(e.target.value) || 0.4 }
+                            dropout_rate: { ...prev.dropout_rate, max: Number.parseFloat(e.target.value) || 0.4 }
                           }))}
                           slotProps={{ input: { min: 0, max: 1, step: 0.01 } }}
                           size="small"
@@ -4338,7 +4174,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.learning_rate.min}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            learning_rate: { ...prev.learning_rate, min: parseFloat(e.target.value) || 0.0001 }
+                            learning_rate: { ...prev.learning_rate, min: Number.parseFloat(e.target.value) || 0.0001 }
                           }))}
                           slotProps={{ input: { min: 0.00001, max: 1, step: 0.0001 } }}
                           size="small"
@@ -4351,7 +4187,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.learning_rate.max}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            learning_rate: { ...prev.learning_rate, max: parseFloat(e.target.value) || 0.01 }
+                            learning_rate: { ...prev.learning_rate, max: Number.parseFloat(e.target.value) || 0.01 }
                           }))}
                           slotProps={{ input: { min: 0.00001, max: 1, step: 0.0001 } }}
                           size="small"
@@ -4380,7 +4216,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.recurrent_dropout_rate.min}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            recurrent_dropout_rate: { ...prev.recurrent_dropout_rate, min: parseFloat(e.target.value) || 0.1 }
+                            recurrent_dropout_rate: { ...prev.recurrent_dropout_rate, min: Number.parseFloat(e.target.value) || 0.1 }
                           }))}
                           slotProps={{ input: { min: 0, max: 1, step: 0.01 } }}
                           size="small"
@@ -4393,7 +4229,7 @@ const TSTrainCard = () => {
                           value={lstmBayesianRanges.recurrent_dropout_rate.max}
                           onChange={(e) => setLstmBayesianRanges(prev => ({
                             ...prev,
-                            recurrent_dropout_rate: { ...prev.recurrent_dropout_rate, max: parseFloat(e.target.value) || 0.4 }
+                            recurrent_dropout_rate: { ...prev.recurrent_dropout_rate, max: Number.parseFloat(e.target.value) || 0.4 }
                           }))}
                           slotProps={{ input: { min: 0, max: 1, step: 0.01 } }}
                           size="small"

@@ -54,7 +54,7 @@ import CreateExperimentCard from "./Create"; // Tarjeta para crear experimentos
 import ExperimentSummaryCard from "./Report"; // Tarjeta para generar y descargar el resumen en PDF
 import TSExperimentSummaryCard from "./TSExperimentSummaryCard";
 
-import { AppProvider } from "../AppContext";
+import { AppProvider } from "../AppProvider";
 
 const Dashboard = () => {
   const [currentTab, setCurrentTab] = useState(0);
