@@ -47,7 +47,7 @@ COPY requirements-base.txt .
 # Build tools are pinned to the versions the image used; keep setuptools equal to
 # its pin in requirements-base.txt.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install "pip==26.3" "setuptools==79.0.1" "wheel==0.48.0" && \
+    pip install --only-binary :all: "pip==26.3" "setuptools==79.0.1" "wheel==0.48.0" && \
     pip install -r requirements-base.txt
 
 # Cython (needed for the compilation below) is pinned in requirements-base.txt
