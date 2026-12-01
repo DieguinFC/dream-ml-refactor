@@ -10,7 +10,7 @@
 # - linux/arm64 (macOS Apple Silicon, Linux ARM)
 #
 # Build: docker build -t dream-ml-frontend:latest .
-# Run:   docker run -p 5173:80 dream-ml-frontend:latest
+# Run:   docker run -p 127.0.0.1:5173:80 dream-ml-frontend:latest
 # ============================================
 
 # ============================================

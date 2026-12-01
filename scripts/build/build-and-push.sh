@@ -446,8 +446,8 @@ services:
     # Platform auto-detected by Docker based on host architecture
     # Multi-platform manifest supports both linux/amd64 and linux/arm64
     ports:
-      - "8000:8000"
-      - "5000:5000"
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:5000:5000"
     env_file:
       - .env
     environment:
@@ -472,7 +472,7 @@ services:
     # Platform auto-detected by Docker based on host architecture
     # Multi-platform manifest supports both linux/amd64 and linux/arm64
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     env_file:
       - .env
     depends_on:
