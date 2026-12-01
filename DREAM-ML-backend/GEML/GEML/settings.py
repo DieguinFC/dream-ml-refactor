@@ -45,10 +45,18 @@ load_dotenv(BASE_DIR.parent.parent / '.env')
 # Without DJANGO_SECRET_KEY, a random key is generated on every start.
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = ['0.0.0.0', 'localhost']
+def env_list(name, default):
+    """Read a comma-separated list from the environment, skipping empty items."""
+    value = os.environ.get(name, default)
+    return [item.strip() for item in value.split(',') if item.strip()]
+
+
+# SECURITY WARNING: don't run with debug turned on in production!
+# Off unless DEBUG=1 is set.
+DEBUG = os.environ.get('DEBUG', '0') == '1'
+
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
 
 # Application definition
@@ -176,7 +184,10 @@ CHANNEL_LAYERS = {
     },
 }
 
-CORS_ALLOW_ALL_ORIGINS = True  # Permite cualquier origen 
+# Only the frontend's origins may make cross-origin requests.
+CORS_ALLOWED_ORIGINS = env_list(
+    'DJANGO_CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173'
+)
 
 
 # Si no se establece la variable, se usará el valor por defecto /app/experimentos

@@ -24,6 +24,7 @@
     }
   },
   "containerEnv": {
+    "DEBUG": "1",
     "EXPERIMENTS_DIR": "${containerWorkspaceFolder}/experimentos",
     "HOST_EXPERIMENTS_DIR": "${containerWorkspaceFolder}/host_experimentos",
     "VITE_API_URL": "http://localhost:8000",

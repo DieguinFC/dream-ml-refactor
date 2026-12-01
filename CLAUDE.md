@@ -19,7 +19,7 @@ pytest -m "not slow"
 python -m coverage run --source=api,apiTimeSeries -m pytest && python -m coverage report   # same scope as CI and Sonar
 ```
 
-`pytest.ini` sets `DJANGO_SETTINGS_MODULE=GEML.settings`. Tests live in `tests/api_tests` and `tests/apiTimeSeries_tests`. Settings load `.env` from the repo root. Outside Docker, set `EXPERIMENTS_DIR` to a writable local path, because the default `/app/experimentos` is a container path.
+`pytest.ini` sets `DJANGO_SETTINGS_MODULE=GEML.settings`. Tests live in `tests/api_tests` and `tests/apiTimeSeries_tests`. Settings load `.env` from the repo root. Outside Docker, set `EXPERIMENTS_DIR` to a writable local path, because the default `/app/experimentos` is a container path. `DEBUG` is off by default: set `DEBUG=1` in `.env` for Django's debug pages (the dev container sets it). Allowed hosts and CORS origins default to localhost and the frontend on port 5173; override them with `DJANGO_ALLOWED_HOSTS` and `DJANGO_CORS_ALLOWED_ORIGINS`.
 
 ### Frontend (`DREAM-ML-frontend/frontend`, Vite + React)
 
