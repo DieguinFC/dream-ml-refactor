@@ -116,8 +116,8 @@ This creates a single tag (`geml:latest`) that automatically serves the correct 
 ```bash
 docker run -d \
   --name geml-app \
-  -p 8000:8000 \
-  -p 5000:5000 \
+  -p 127.0.0.1:8000:8000 \
+  -p 127.0.0.1:5000:5000 \
   geml:latest-arm64
 ```
 
@@ -128,8 +128,8 @@ Mount volumes for persistent data:
 ```bash
 docker run -d \
   --name geml-app \
-  -p 8000:8000 \
-  -p 5000:5000 \
+  -p 127.0.0.1:8000:8000 \
+  -p 127.0.0.1:5000:5000 \
   -v $(pwd)/mlruns:/app/mlruns \
   -v $(pwd)/media:/app/media \
   -v $(pwd)/staticfiles:/app/staticfiles \
@@ -149,8 +149,8 @@ services:
     image: geml:latest-arm64  # Change based on your platform
     container_name: geml-app
     ports:
-      - "8000:8000"
-      - "5000:5000"
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:5000:5000"
     volumes:
       - ./mlruns:/app/mlruns
       - ./media:/app/media

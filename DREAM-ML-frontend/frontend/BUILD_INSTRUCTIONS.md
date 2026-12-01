@@ -142,7 +142,7 @@ docker buildx build \
 ```bash
 docker run -d \
   --name dream-ml-frontend \
-  -p 5173:80 \
+  -p 127.0.0.1:5173:80 \
   dream-ml-frontend:latest
 ```
 
@@ -200,7 +200,7 @@ frontend:
     context: ./DREAM-ML-frontend/frontend
     dockerfile: dockerfile
   ports:
-    - "5173:5173"
+    - "127.0.0.1:5173:5173"
   volumes:
     - ./DREAM-ML-frontend/frontend:/app  # Enable hot-reloading
     - /app/node_modules  # Preserve node_modules
@@ -701,7 +701,7 @@ trivy image dream-ml-frontend:latest
 docker build -t dream-ml-frontend:latest .
 
 # Run standalone
-docker run -d -p 5173:80 dream-ml-frontend:latest
+docker run -d -p 127.0.0.1:5173:80 dream-ml-frontend:latest
 
 # Build and run with docker-compose
 docker-compose up -d
