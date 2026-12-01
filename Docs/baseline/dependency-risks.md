@@ -29,9 +29,9 @@ SonarCloud reported 277 dependency risks, but its list needs a paid plan to expo
 | setuptools | 79.0.1 | requirements-base | 2 | CVE-2026-59890, GHSA-xmj3-9gf7-h52w | Accepted | The fix needs 83.0.0 or later; 79.0.1 is pinned on purpose because MLflow 2.13 needs `pkg_resources`. Used only at build time. |
 | accelerate | 0.21.0 | requirements-base | 1 | CVE-2026-69112 | Accepted | No fixed version is published. Pinned with transformers and torch. |
 | svglib | 1.5.1 | requirements-base | 1 | CVE-2026-132275 | Accepted | The fix is in 2.3.1, a major upgrade. It only converts the bundled logo SVG (`api/utils.py`), never user input. |
-| protobuf | 4.25.9 | transitive | 1 | CVE-2026-0994 | Accepted | Transitive, pinned by TensorFlow 2.19; the fix needs protobuf 5.29.6 or 6.x. |
-| pyarrow | 15.0.2 | transitive | 2 | CVE-2024-52338, CVE-2026-25087 | Accepted | Transitive (MLflow, ydata-profiling); the fix needs 17.0.0 or later, which those pins do not allow. |
-| diskcache | 5.6.3 | transitive | 1 | CVE-2025-69872 | Accepted | Transitive (DVC); no fixed version is published. Used only for DVC's local cache. |
+| protobuf | 4.25.9 | transitive | 1 | CVE-2026-0994 | Accepted | Transitive; MLflow 2.13.2 requires `protobuf<5`, and the fix needs 5.29.6 or 6.x. |
+| pyarrow | 15.0.2 | transitive | 2 | CVE-2024-52338, CVE-2026-25087 | Accepted | Transitive; MLflow 2.13.2 requires `pyarrow<16`, and the fix needs 17.0.0 or later. |
+| diskcache | 5.6.3 | transitive | 1 | CVE-2025-69872 | Accepted | Transitive (through DVC's dependencies); no fixed version is published. |
 | pytest | 8.3.4 | requirements-dev | 1 | CVE-2025-71176 | Fixed in 0.30 if the plugins allow it; else accepted | 0.30 moves to 9.0.3 only if `pytest-django` 4.9.0 and `pytest-asyncio` 0.21.0 support it. Development only; not in the image. |
 
 ## Frontend (npm)
