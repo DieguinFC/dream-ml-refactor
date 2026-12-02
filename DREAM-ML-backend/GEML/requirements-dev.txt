@@ -3,7 +3,7 @@
 # All versions locked to match production environment (Python 3.11.14)
 
 # Testing
-pytest==8.3.4
+pytest==9.0.3
 pytest-django==4.9.0
 pytest-asyncio==0.21.0
 coverage==7.6.10
