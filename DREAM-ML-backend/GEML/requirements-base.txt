@@ -18,7 +18,6 @@ numpy==1.26.4
 pandas==2.2.3
 scipy==1.13.1
 scikit_learn==1.6.1
-scikit-optimize==0.10.2  # Bayesian optimization (archived, plan migration to Optuna)
 optuna==4.6.0  # Modern hyperparameter optimization (for future migration)
 tensorflow==2.19.1  # Works on both amd64 and arm64 platforms
 accelerate==0.21.0
