@@ -255,7 +255,8 @@ const Dashboard = () => {
               variant="contained"
               color="primary"
               href="/manual.pdf"
-              download
+              target="_blank"
+              rel="noopener noreferrer"
               sx={{
                 mt: 2,
                 backgroundColor: "#00796b",
