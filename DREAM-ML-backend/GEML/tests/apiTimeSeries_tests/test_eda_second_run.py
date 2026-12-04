@@ -7,6 +7,8 @@ does, as with DVC. `dvc push`, MLflow and ydata-profiling are mocked.
 import hashlib
 import json
 import subprocess
+from contextlib import nullcontext
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -73,17 +75,17 @@ def mocked_externals(monkeypatch, report_html):
             with open(path, "w") as f:
                 f.write(report_html["content"])
 
-    run = MagicMock()
-    run.info.run_id = "nested-run-id"
+    # Plain objects, not MagicMock return_value: the session fixture in conftest.py sets
+    # return_value on the MagicMock class, which breaks return_value on every MagicMock.
+    run = SimpleNamespace(info=SimpleNamespace(run_id="nested-run-id"))
     fake_mlflow = MagicMock()
-    fake_mlflow.get_experiment_by_name.return_value.experiment_id = "1"
+    fake_mlflow.get_experiment_by_name = lambda name: SimpleNamespace(experiment_id="1")
 
     monkeypatch.setattr(services.subprocess, "run", fake_run)
     monkeypatch.setattr(services, "ProfileReport", FakeProfileReport)
     monkeypatch.setattr(services, "mlflow", fake_mlflow)
     monkeypatch.setattr(services, "set_tracking_uri", MagicMock())
-    monkeypatch.setattr(services, "start_run", MagicMock(return_value=MagicMock(
-        __enter__=MagicMock(return_value=run), __exit__=MagicMock(return_value=False))))
+    monkeypatch.setattr(services, "start_run", lambda **kwargs: nullcontext(run))
     for name in ("log_param", "log_metric", "log_artifact"):
         monkeypatch.setattr(services, name, MagicMock())
 
