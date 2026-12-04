@@ -126,9 +126,11 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # Health check for container orchestration
-# Checks if Django server is responding
+# Requests /api/ts/, which answers 200 to GET ("/" has no route and returns 404).
+# The request is sent with Host: localhost, so DJANGO_ALLOWED_HOSTS must include it
+# (the default does).
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000').read()" || exit 1
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ts/').read()" || exit 1
 
 # Start Django application via uvicorn ASGI server
 # MLflow server is started by Django views as needed
