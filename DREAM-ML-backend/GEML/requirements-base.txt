@@ -20,6 +20,7 @@ scipy==1.13.1
 scikit_learn==1.6.1
 optuna==4.6.0  # Modern hyperparameter optimization (for future migration)
 tensorflow==2.19.1  # Works on both amd64 and arm64 platforms
+keras==3.15.1  # Pulled by tensorflow; 3.16.0 breaks LSTM training on numpy 1.26 ("NoneType copy mode not allowed"). Revisit with NumPy 2
 accelerate==0.21.0
 xgboost==3.1.1
 sktime==0.39.0
