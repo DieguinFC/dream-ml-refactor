@@ -47,7 +47,9 @@ const ProgressBar = ({
   useEffect(() => {
     if (!useWebSocket) return;
 
-    const socket = new WebSocket(`ws://${import.meta.env.VITE_WS_URL}/ws/progreso/`);
+    // VITE_WS_URL already includes the ws:// scheme, as in ExecutePipelineCard.
+    const wsBaseUrl = import.meta.env.VITE_WS_URL || "ws://localhost:8000";
+    const socket = new WebSocket(`${wsBaseUrl}/ws/progreso/`);
     socket.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
