@@ -47,8 +47,11 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
 
 
 def env_list(name, default):
-    """Read a comma-separated list from the environment, skipping empty items."""
-    value = os.environ.get(name, default)
+    """Read a comma-separated list from the environment, skipping empty items.
+
+    An empty variable counts as unset and gives the default, as for DJANGO_SECRET_KEY.
+    """
+    value = os.environ.get(name) or default
     return [item.strip() for item in value.split(',') if item.strip()]
 
 
