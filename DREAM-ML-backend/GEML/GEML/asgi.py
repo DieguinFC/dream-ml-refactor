@@ -16,16 +16,23 @@
 # along with DREAM ML. If not, see <https://www.gnu.org/licenses/>.
 
 import os
+from django.conf import settings
 from django.core.asgi import get_asgi_application
 from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.auth import AuthMiddlewareStack
-from GEML.routing import websocket_urlpatterns  
+from channels.security.websocket import OriginValidator
+from GEML.routing import websocket_urlpatterns
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "GEML.settings")
 
 application = ProtocolTypeRouter({
     "http": get_asgi_application(),
-    "websocket": AuthMiddlewareStack(
-        URLRouter(websocket_urlpatterns)  
+    # Accept WebSocket handshakes only from the frontend origins allowed for CORS.
+    # ALLOWED_HOSTS has no ports, so AllowedHostsOriginValidator would also accept
+    # any other page served from localhost. Handshakes without an Origin header are
+    # rejected; browsers always send one.
+    "websocket": OriginValidator(
+        AuthMiddlewareStack(URLRouter(websocket_urlpatterns)),
+        settings.CORS_ALLOWED_ORIGINS,
     ),
 })
