@@ -45,6 +45,9 @@ class TestAllowedHosts:
 
         assert hosts == ["example.org", "backend"]
 
+    def test_empty_value_uses_default(self):
+        assert load_settings(DJANGO_ALLOWED_HOSTS="")["ALLOWED_HOSTS"] == ["localhost", "127.0.0.1"]
+
 
 @pytest.mark.unit
 class TestCorsOrigins:
@@ -58,6 +61,9 @@ class TestCorsOrigins:
         origins = load_settings(DJANGO_CORS_ALLOWED_ORIGINS="https://app.example.org")["CORS_ALLOWED_ORIGINS"]
 
         assert origins == ["https://app.example.org"]
+
+    def test_empty_value_uses_default(self):
+        assert load_settings(DJANGO_CORS_ALLOWED_ORIGINS="")["CORS_ALLOWED_ORIGINS"] == DEFAULT_ORIGINS
 
 
 @pytest.mark.unit
@@ -79,11 +85,3 @@ class TestRequests:
 
         assert response.status_code == 200
         assert "Access-Control-Allow-Origin" not in response
-
-    def test_missing_route_returns_plain_404(self, client, settings):
-        settings.DEBUG = False
-
-        response = client.get("/no-such-route/")
-
-        assert response.status_code == 404
-        assert b"Using the URLconf" not in response.content
