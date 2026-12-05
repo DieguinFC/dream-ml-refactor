@@ -54,6 +54,29 @@ class DecideTests(unittest.TestCase):
         self.assertFalse(sonar_gate.decide(gate("NONE"), True)[0])
         self.assertFalse(sonar_gate.decide(gate("ERROR"), True)[0])
 
+    def test_coverage_failure_on_a_push_passes_and_shows_the_value(self):
+        passes, message = sonar_gate.decide(
+            gate("ERROR", condition("new_security_rating", "OK"), condition("new_coverage", value="60.2")),
+            False,
+            push=True,
+        )
+        self.assertTrue(passes)
+        self.assertIn(sonar_gate.PUSH_NOTE, message)
+        self.assertIn("new_coverage = 60.2 (threshold 80)", message)
+
+    def test_any_other_failing_condition_fails_on_a_push(self):
+        for conditions in (
+            [condition("new_security_rating", value="3")],
+            [condition("new_coverage"), condition("new_duplicated_lines_density", value="9.1")],
+            [condition("new_coverage"), condition("new_security_hotspots_reviewed", status="UNKNOWN")],
+        ):
+            with self.subTest(conditions=conditions):
+                self.assertFalse(sonar_gate.decide(gate("ERROR", *conditions), False, push=True)[0])
+
+    def test_unexpected_status_or_no_failing_condition_fails_on_a_push(self):
+        self.assertFalse(sonar_gate.decide(gate("NONE"), False, push=True)[0])
+        self.assertFalse(sonar_gate.decide(gate("ERROR"), False, push=True)[0])
+
 
 class WaitTests(unittest.TestCase):
     def wait(self, *tasks, clock=lambda: 0):
@@ -86,7 +109,7 @@ class RunTests(unittest.TestCase):
         self.report = Path(self.tmp.name) / "report-task.txt"
         self.report.write_text("projectKey=p\nserverUrl=https://example.org\nceTaskId=T1\n", encoding="utf-8")
 
-    def run_gate(self, status=None, labels="", token="t", get=None):
+    def run_gate(self, status=None, labels="", token="t", get=None, event=None):
         self.calls = []
 
         def fake_get(path, **params):
@@ -95,7 +118,10 @@ class RunTests(unittest.TestCase):
                 return {"task": {"status": "SUCCESS", "analysisId": "A1"}}
             return {"projectStatus": status}
 
-        return sonar_gate.run({"SONAR_TOKEN": token, "LABELS": labels}, get or fake_get, self.report)
+        env = {"SONAR_TOKEN": token, "LABELS": labels}
+        if event is not None:
+            env["GITHUB_EVENT_NAME"] = event
+        return sonar_gate.run(env, get or fake_get, self.report)
 
     def test_reads_the_gate_of_this_analysis(self):
         self.assertTrue(self.run_gate(gate("OK"))[0])
@@ -108,6 +134,17 @@ class RunTests(unittest.TestCase):
         for labels in ("", "exception:coverage-other", "exception:sonar-config", f"x {LABEL}"):
             with self.subTest(labels=labels):
                 self.assertFalse(self.run_gate(failing, labels)[0])
+
+    def test_coverage_is_not_enforced_only_on_push_events(self):
+        failing = gate("ERROR", condition("new_coverage"))
+        self.assertTrue(self.run_gate(failing, event="push")[0])
+        for event in ("pull_request", "workflow_dispatch", "", None):
+            with self.subTest(event=event):
+                self.assertFalse(self.run_gate(failing, event=event)[0])
+
+    def test_push_still_fails_closed(self):
+        self.assertFalse(self.run_gate({"status": "ERROR"}, event="push")[0])
+        self.assertFalse(self.run_gate(gate("OK"), token="", event="push")[0])
 
     def test_fails_closed(self):
         def unavailable(path, **params):
@@ -143,6 +180,7 @@ class FetchAndMainTests(unittest.TestCase):
         cases = [
             ((True, "Quality gate passed."), 0, "::notice::"),
             ((True, f"{LABEL} is set; x"), 0, "::warning::"),
+            ((True, f"{sonar_gate.PUSH_NOTE}: x"), 0, "::warning::"),
             ((False, "Quality gate failed: x"), 1, "::error::"),
         ]
         for result, code, prefix in cases:
