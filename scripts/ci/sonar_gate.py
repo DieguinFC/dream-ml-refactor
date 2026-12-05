@@ -5,10 +5,13 @@ Runs after the scanner, which writes the id of its background task to
 an older one of the same PR.
 
 With the owner's exception:coverage label, a failing gate passes only if new_coverage
-is its single failing condition. Anything unexpected (failed analysis, missing data,
+is its single failing condition. The same holds on pushes, where new code is everything
+since the branch's new-code start and each PR already enforced it (#108): coverage is
+reported as a warning, not enforced. Anything unexpected (failed analysis, missing data,
 API error, timeout) fails. Standard library only.
 
-Environment: SONAR_TOKEN, LABELS (one per line; empty on pushes), GITHUB_STEP_SUMMARY.
+Environment: SONAR_TOKEN, LABELS (one per line; empty on pushes), GITHUB_EVENT_NAME,
+GITHUB_STEP_SUMMARY.
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ HOST = "https://sonarcloud.io"
 REPORT = Path(".scannerwork/report-task.txt")
 EXCEPTION = "exception:coverage"
 COVERAGE_METRIC = "new_coverage"
+PUSH_NOTE = "On a push, coverage is the only failing condition and is reported, not enforced"
 PENDING = {"PENDING", "IN_PROGRESS"}
 TIMEOUT_SECONDS = 600
 POLL_SECONDS = 5
@@ -67,7 +71,7 @@ def wait_for_analysis(task_id: str, get, sleep=time.sleep, clock=time.monotonic)
         sleep(POLL_SECONDS)
 
 
-def decide(gate: dict, exception: bool) -> tuple[bool, str]:
+def decide(gate: dict, exception: bool, push: bool = False) -> tuple[bool, str]:
     """Return (passes, message) for a projectStatus response."""
     status = gate["status"]
     if status == "OK":
@@ -80,8 +84,11 @@ def decide(gate: dict, exception: bool) -> tuple[bool, str]:
     )
     if not failing:
         return False, "Quality gate failed without a failing condition."
-    if exception and [c["metricKey"] for c in failing] == [COVERAGE_METRIC]:
+    only_coverage = [c["metricKey"] for c in failing] == [COVERAGE_METRIC]
+    if exception and only_coverage:
         return True, f"{EXCEPTION} is set; coverage is the only failing condition and is not enforced: {details}."
+    if push and only_coverage:
+        return True, f"{PUSH_NOTE}: {details}."
     return False, f"Quality gate failed: {details}."
 
 
@@ -91,16 +98,17 @@ def run(env, get=None, report: Path = REPORT) -> tuple[bool, str]:
         return False, "SONAR_TOKEN is not set."
     get = get or (lambda path, **params: fetch(path, token, **params))
     exception = EXCEPTION in env.get("LABELS", "").splitlines()
+    push = env.get("GITHUB_EVENT_NAME") == "push"
     try:
         analysis_id = wait_for_analysis(read_task_id(report), get)
-        return decide(get("qualitygates/project_status", analysisId=analysis_id)["projectStatus"], exception)
+        return decide(get("qualitygates/project_status", analysisId=analysis_id)["projectStatus"], exception, push)
     except Exception as error:  # fail closed
         return False, f"Could not read the quality gate ({type(error).__name__}: {error})."
 
 
 def main() -> int:
     passes, message = run(os.environ)
-    level = "error" if not passes else "warning" if EXCEPTION in message else "notice"
+    level = "error" if not passes else "warning" if EXCEPTION in message or PUSH_NOTE in message else "notice"
     print(f"::{level}::{message}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
