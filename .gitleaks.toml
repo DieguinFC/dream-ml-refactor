@@ -8,7 +8,8 @@ useDefault = true
 # identifiers in "key" fields, which generic-api-key reports (491 findings in
 # a125c7c). They are public SonarCloud identifiers, not credentials. All three
 # conditions must hold, so any other rule, file, field or value shape is still
-# reported.
+# reported. When a key ends in "-", the rule's match stops before it, leaving
+# 19 characters and no closing quote, so that form is allowed too (#76).
 [[allowlists]]
 description = "SonarCloud identifiers in Docs/baseline exports"
 targetRules = ["generic-api-key"]
@@ -16,5 +17,5 @@ condition = "AND"
 paths = ['''^Docs/baseline/(?:[^/]+/)*(?:sonar-[a-z-]+|manifest)\.json$''']
 regexTarget = "match"
 regexes = [
-    '''^key"\s*:\s*"(?:[A-Za-z0-9_-]{20}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"$''',
+    '''^key"\s*:\s*"(?:[A-Za-z0-9_-]{20}"|[A-Za-z0-9_-]{19}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")$''',
 ]
