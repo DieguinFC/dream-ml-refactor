@@ -1,0 +1,20 @@
+# Gitleaks configuration, read by the CI secret scan and the pre-commit hook.
+# It keeps every default rule and adds one narrow exception (#78).
+
+[extend]
+useDefault = true
+
+# SonarCloud exports under Docs/baseline/ hold issue, rule, profile and analysis
+# identifiers in "key" fields, which generic-api-key reports (491 findings in
+# a125c7c). They are public SonarCloud identifiers, not credentials. All three
+# conditions must hold, so any other rule, file, field or value shape is still
+# reported.
+[[allowlists]]
+description = "SonarCloud identifiers in Docs/baseline exports"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^Docs/baseline/(?:[^/]+/)*(?:sonar-[a-z-]+|manifest)\.json$''']
+regexTarget = "match"
+regexes = [
+    '''^key"\s*:\s*"(?:[A-Za-z0-9_-]{20}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"$''',
+]
