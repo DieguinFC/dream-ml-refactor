@@ -1,0 +1,123 @@
+{
+  "name": "phase-0",
+  "purpose": "Frozen state of DREAM ML at the end of Phase 0 (task 0.38a), compared with the pre-refactor baseline in Docs/baseline/.",
+  "issue": "#76",
+  "git": {
+    "repository": "DieguinFC/dream-ml-refactor",
+    "commit": "9b7dab00f2f262e16364457e6be92ef19c7e3ded",
+    "commit_date": "2026-12-07T00:22:31-03:00",
+    "branch_measured": "develop",
+    "tag": "v0.1.0 (issue #119)",
+    "baseline_commit": "e02c0bbf34b5a8b34b2949facc7157f535667783"
+  },
+  "ci": {
+    "workflow": "CI (.github/workflows/ci.yml), push to develop",
+    "run_id": 47741950928,
+    "run_url": "https://github.com/DieguinFC/dream-ml-refactor/actions/runs/47741950928",
+    "head_sha": "9b7dab00f2f262e16364457e6be92ef19c7e3ded",
+    "conclusion": "success",
+    "artifact": "backend-reports",
+    "coverage_scope": "--source=api,apiTimeSeries",
+    "backend_tests": "660 tests, 0 failures, 0 errors, 42 skipped (ci-run/test-results.xml)",
+    "backend_coverage_percent": 50.28,
+    "backend_coverage_note": "Same scope as the baseline's 47.59 % (ci-run/coverage-report.txt)."
+  },
+  "dependency_audits": {
+    "run_on": "2026-12-07",
+    "pip_audit": {
+      "version": "2.10.1",
+      "input": "DREAM-ML-backend/GEML/requirements-base.txt",
+      "flags": "--no-deps --disable-pip",
+      "result": "169 known vulnerabilities in 7 packages: mlflow 81, transformers 45, torch 29, django 9, setuptools 3, accelerate 1, svglib 1"
+    },
+    "npm_audit": {
+      "npm_version": "10.8.2",
+      "input": "DREAM-ML-frontend/frontend/package-lock.json",
+      "result": "9 vulnerabilities: 2 critical, 1 high, 6 moderate, 0 low"
+    }
+  },
+  "sonar": {
+    "host": "https://sonarcloud.io",
+    "organization": "dieguinfc",
+    "project_key": "DieguinFC_dream-ml-refactor",
+    "branch": "develop",
+    "project_version_of_analysis": "baseline-pre-refactor",
+    "project_version_note": "The PR of #76 sets sonar.projectVersion=phase-0. Docs/ is outside sonar.sources, so the analysis of its merge commit has the same code and starts version phase-0, the new code period of Phase 1.",
+    "analysis": {
+      "key": "a50b4c81-d957-421c-8744-c6246f0f324c",
+      "date": "2026-12-07T03:48:37+0000",
+      "revision": "9b7dab00f2f262e16364457e6be92ef19c7e3ded"
+    },
+    "reanalysed_baseline": {
+      "date": "2026-11-16T05:40:48+0000",
+      "revision": "a125c7cbd9e4286ae52e3c5a75c1d1feff5b20a8",
+      "note": "Baseline code analysed on develop; source: sonar-measures-history.json. It differs from the baseline only in vulnerabilities (212 -> 210), a SonarCloud change recorded in Docs/baseline/manifest.json."
+    },
+    "quality_profiles": {
+      "python": {"name": "Sonar way core", "active_rules": 311, "rules_updated_at": "2026-12-04T09:35:23+0000"},
+      "javascript": {"name": "Sonar way core", "active_rules": 257, "rules_updated_at": "2026-12-04T09:36:09+0000"},
+      "docker": {"name": "Sonar way core", "active_rules": 37, "rules_updated_at": "2026-10-29T15:56:47+0000"},
+      "note": "Python and JavaScript changed after the baseline (303 and 249 rules). The analyses just before and after the 2026-12-04 update have the same bug, vulnerability, code smell and hotspot counts.",
+      "source_of_truth": "sonar-quality-config.json"
+    },
+    "quality_gate": {
+      "name": "Sonar way",
+      "status": "ERROR",
+      "failing_condition": "new_coverage 61.9 % < 80 %, measured over all of Phase 0 (new code period previous_version, still baseline-pre-refactor)",
+      "source_of_truth": "sonar-quality-config.json"
+    },
+    "headline_metrics": {
+      "ncloc": 23525,
+      "functions": 915,
+      "complexity": 3261,
+      "cognitive_complexity": 3374,
+      "vulnerabilities": 197,
+      "code_smells": 0,
+      "bugs": 0,
+      "security_hotspots": 0,
+      "coverage_percent": 40.4,
+      "duplicated_lines_density_percent": 22.6,
+      "sqale_index_minutes": 0,
+      "reliability_rating": "A",
+      "security_rating": "E",
+      "sqale_rating": "A"
+    },
+    "baseline_headline_metrics": {
+      "ncloc": 23733,
+      "functions": 937,
+      "complexity": 3294,
+      "cognitive_complexity": 3392,
+      "vulnerabilities": 212,
+      "code_smells": 223,
+      "bugs": 3,
+      "security_hotspots": 0,
+      "coverage_percent": 36.1,
+      "duplicated_lines_density_percent": 23.5,
+      "sqale_index_minutes": 458,
+      "reliability_rating": "C",
+      "security_rating": "E",
+      "sqale_rating": "A"
+    },
+    "config_files_sha256": {
+      "sonar-project.properties": "838ea31486bf969a98486051d528ab6a7c1a734af442a5e58940c740316a5cd4",
+      "DREAM-ML-backend/GEML/.coveragerc": "34187c0f45879d493fa70e17c746229e2e97bc589cc759dbd8dc2a5a41b21ddf",
+      "note": "Hashes of the files at 9b7dab0, before this PR sets the project version. .coveragerc is unchanged since the baseline; sonar-project.properties only gained sonar.javascript.lcov.reportPaths (task 0.39)."
+    }
+  },
+  "files": {
+    "README.md": "Before and after table and explanation",
+    "export_sonar_history.py": "Script that produced sonar-measures-history.json",
+    "sonar-analyses.json": "Analyses of develop, with dates and revisions",
+    "sonar-measures.json": "All non-hidden project-level metrics",
+    "sonar-measures-by-file.json": "Per-file size, complexity, duplication, coverage and issue metrics",
+    "sonar-measures-history.json": "Headline metrics of every develop analysis",
+    "sonar-issues.json": "Every issue with rule, severity, location and status, including FIXED ones",
+    "sonar-hotspots.json": "Security hotspots",
+    "sonar-quality-config.json": "Quality gate status and definition, and quality profiles",
+    "pip-audit.json": "Known vulnerabilities in DREAM-ML-backend/GEML/requirements-base.txt",
+    "npm-audit.json": "Known vulnerabilities in DREAM-ML-frontend/frontend/package-lock.json",
+    "ci-run/": "Coverage and test results downloaded from CI run 47741950928"
+  },
+  "exported_by": "DieguinFC",
+  "exported_at": "2026-12-07T03:55:31+00:00"
+}
