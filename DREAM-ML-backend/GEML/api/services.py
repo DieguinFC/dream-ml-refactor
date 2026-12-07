@@ -67,6 +67,20 @@ logger.setLevel(logging.WARNING)
 mlflow_process = None  # Global variable for MLflow process
 
 
+def _commit_if_staged(experiment_dir: str, message: str) -> None:
+    """Commit in the experiment repo, unless nothing is staged.
+
+    `git diff --cached --quiet` exits 0 when the index matches HEAD. Any other exit
+    code commits as before, so a real git error still surfaces from `git commit`.
+    """
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=experiment_dir)
+    if staged.returncode == 0:
+        logger.info(f"Nada que comitear en Git, se omite el commit: {message}")
+        return
+    subprocess.run(["git", "commit", "-m", message], cwd=experiment_dir, check=True)
+    logger.info(f"Commit realizado en Git: {message}")
+
+
 
 
 
@@ -743,8 +757,8 @@ def generate_eda_logic(
             subprocess.run(["git", "add", dvc_file], cwd=experiment_dir, check=True)
             logger.info(f"Archivo .dvc añadido a Git: {dvc_file}")
         commit_message = f"Add EDA reports for dataset_type '{dataset_type}'"
-        subprocess.run(["git", "commit", "-m", commit_message], cwd=experiment_dir, check=True)
-        logger.info(f"Commit realizado en Git: {commit_message}")
+        # A second run on unchanged data stages nothing (#105).
+        _commit_if_staged(experiment_dir, commit_message)
     except subprocess.CalledProcessError as e:
         logger.error(f"Error al comitear archivos .dvc en Git: {e}", exc_info=True)
         raise RuntimeError(f"Error al comitear archivos .dvc en Git: {e}")
