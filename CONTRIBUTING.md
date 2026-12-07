@@ -42,9 +42,13 @@ Issue → branch from develop → change + tests → local checks → PR to deve
 
 Never commit or push directly to `develop` or `main`.
 
+### Closing a phase
+
+A phase ends on `develop`, with an annotated tag on its last commit (see [Versioning](#versioning)). The tag message names the phase and the issue that closes it.
+
 ### Releases to `main`
 
-`main` only receives `develop` through a PR, at the end of each phase. That PR is merged with a **merge commit**, so the history of the phase stays visible, and it is tagged (see [Versioning](#versioning)). `main` requires a PR but no approval, so a release never waits on a reviewer.
+`main` only receives `develop` at the end of the project, or earlier if the professor approves it. That release goes through a PR merged with a **merge commit**, so the history stays visible. `main` requires a PR but no approval, so a release never waits on a reviewer.
 
 ## Naming
 
@@ -223,4 +227,4 @@ The PR title is `revert: <original title>` and explains why.
 
 ## Versioning
 
-[Semantic Versioning](https://semver.org/). The starting point is the tag `baseline-pre-refactor`. The end of Phase 0 is tagged `v0.1.0`, and each later phase bumps the minor version.
+[Semantic Versioning](https://semver.org/). The starting point is the tag `baseline-pre-refactor`. The end of Phase 0 is tagged `v0.1.0` on `develop`, and each later phase bumps the minor version. Tags are annotated and point at the last `develop` commit of the phase.
