@@ -3,7 +3,8 @@
 Reads the PR metadata from environment variables, never from command-line
 interpolation, because titles, bodies and branch names are user input:
 
-    PR_TITLE, PR_BODY, HEAD_REF, BASE_SHA, HEAD_SHA, LABELS (JSON list or one per line)
+    PR_TITLE, PR_BODY, HEAD_REF, BASE_REF, HEAD_REPO, BASE_REPO, BASE_SHA, HEAD_SHA,
+    LABELS (JSON list or one per line)
 
 Prints every problem found and exits 1 if any check fails. Labels that should
 be added to the PR are written, one per line, to the file named by
@@ -143,6 +144,17 @@ def check_sonar_config(patch: str, labels: set[str]) -> list[str]:
     return []
 
 
+def is_release(head_ref: str, base_ref: str, head_repo: str, base_repo: str) -> bool:
+    """A release PR merges this repository's develop into main.
+
+    Its diff holds every commit since the last release. Each one already passed these
+    checks in its own PR to develop, except the pre-refactor history before the first
+    release, which predates them (#78). The head repository must be this one: a fork can
+    name a branch develop.
+    """
+    return head_ref == "develop" and base_ref == "main" and bool(head_repo) and head_repo == base_repo
+
+
 def parse_labels(raw: str) -> set[str]:
     """Accept a JSON list (as produced by toJSON in the workflow) or one label per line."""
     raw = raw.strip()
@@ -178,8 +190,13 @@ def main() -> int:
     errors = check_metadata(title, body, head_ref)
     files = check_files(name_status, manifest_versions)
     added = check_added_lines(git("diff", "-U0", diff_range))
-    errors += files.errors + added.errors
-    errors += check_sonar_config(git("diff", "-U0", diff_range, "--", "sonar-project.properties"), labels)
+    errors += files.errors
+    if is_release(head_ref, env.get("BASE_REF", ""), env.get("HEAD_REPO", ""), env.get("BASE_REPO", "")):
+        # Flags are still added; only the per-line content checks are left to the PRs into develop.
+        print("Release PR: new skips and Sonar settings were checked in the PRs into develop.")
+    else:
+        errors += added.errors
+        errors += check_sonar_config(git("diff", "-U0", diff_range, "--", "sonar-project.properties"), labels)
     new_labels = sorted((files.labels | added.labels) - labels)
 
     if new_labels and env.get("LABELS_TO_ADD"):

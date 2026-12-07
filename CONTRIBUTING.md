@@ -86,7 +86,7 @@ Use `Refs #<n>` in commits and `Closes #<n>` in the PR. GitHub only closes an is
 Two checks must pass before merging:
 
 - `ci-gate` (`.github/workflows/ci.yml`): tests, coverage, lint, build, secret scan and SonarCloud.
-- `process` (`.github/workflows/pr-process.yml`): the title and branch follow [Naming](#naming); the body references the issue; every box under **Manual verification** and the AI review box are checked; `Docs/baseline/` only gains files or additive notes in `manifest.json`; Sonar sources, exclusions and issue rules are unchanged unless the owner adds `exception:sonar-config`; a new `skip`, `xfail` or `pragma: no cover` links an issue on the same line.
+- `process` (`.github/workflows/pr-process.yml`): the title and branch follow [Naming](#naming); the body references the issue; every box under **Manual verification** and the AI review box are checked; `Docs/baseline/` only gains files or additive notes in `manifest.json`; Sonar sources, exclusions and issue rules are unchanged unless the owner adds `exception:sonar-config`; a new `skip`, `xfail` or `pragma: no cover` links an issue on the same line. A release PR (this repository's `develop` into `main`) skips the last two checks, because each change in it already passed them in its PR into `develop`, and the first release also carries the pre-refactor history, which predates them. It still gets the other checks and the flags.
 
 `process` also adds `flag:test-changed` when existing tests change or new skips appear, and `flag:config-changed` when CI, Sonar, coverage or hook configuration changes, so those PRs get a closer review. It re-runs on every edit of the PR, which is cheap; `ci.yml` does not.
 

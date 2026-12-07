@@ -1,8 +1,12 @@
 """Unit tests for scripts/ci/check_pr.py. Run: python -m unittest discover -s scripts/ci/tests"""
 
+import contextlib
+import io
+import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -200,6 +204,95 @@ class SonarConfigTests(unittest.TestCase):
     def test_report_path_change_is_allowed(self):
         patch = "+sonar.javascript.lcov.reportPaths=DREAM-ML-frontend/frontend/coverage/lcov.info"
         self.assertEqual(check_pr.check_sonar_config(patch, set()), [])
+
+
+REPO = "DieguinFC/dream-ml-refactor"
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_develop_into_main_is_release(self):
+        self.assertTrue(check_pr.is_release("develop", "main", REPO, REPO))
+
+    def test_task_branch_is_not_release(self):
+        self.assertFalse(check_pr.is_release("fix/1-x", "main", REPO, REPO))
+
+    def test_develop_from_fork_is_not_release(self):
+        self.assertFalse(check_pr.is_release("develop", "main", "someone/dream-ml-refactor", REPO))
+
+    def test_main_into_develop_is_not_release(self):
+        self.assertFalse(check_pr.is_release("main", "develop", REPO, REPO))
+
+    def test_missing_repositories_are_not_release(self):
+        self.assertFalse(check_pr.is_release("develop", "main", "", ""))
+
+
+class MainTests(unittest.TestCase):
+    """main() end to end, with git replaced by a diff holding an unlinked skip and a Sonar exclusion change."""
+
+    SKIP_PATCH = (
+        "--- a/DREAM-ML-backend/GEML/tests/test_x.py\n+++ b/DREAM-ML-backend/GEML/tests/test_x.py\n"
+        '@@ -1 +1 @@\n+@pytest.mark.skip(reason="old")'
+    )
+    SONAR_PATCH = "+sonar.exclusions=**/foo/**"
+    RELEASE_BODY = "## Manual verification\nNone: release.\n"
+
+    @staticmethod
+    def fake_git(*args):
+        if args[:2] == ("diff", "--name-status"):
+            return "M\tDREAM-ML-backend/GEML/tests/test_x.py\nA\tsonar-project.properties\n"
+        if args[-2:] == ("--", "sonar-project.properties"):
+            return MainTests.SONAR_PATCH
+        return MainTests.SKIP_PATCH
+
+    def run_main(self, **overrides):
+        env = {
+            "PR_TITLE": "chore(release): phase 0",
+            "PR_BODY": self.RELEASE_BODY,
+            "HEAD_REF": "develop",
+            "BASE_REF": "main",
+            "HEAD_REPO": REPO,
+            "BASE_REPO": REPO,
+            "BASE_SHA": "base",
+            "HEAD_SHA": "head",
+            "LABELS": "[]",
+            **overrides,
+        }
+        output = io.StringIO()
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(check_pr, "git", self.fake_git), \
+                contextlib.redirect_stdout(output):
+            code = check_pr.main()
+        return code, output.getvalue()
+
+    def test_release_pr_passes_and_keeps_flags(self):
+        code, output = self.run_main()
+        self.assertEqual(code, 0, output)
+        self.assertIn(f"flag: {check_pr.FLAG_TEST}", output)
+        self.assertIn(f"flag: {check_pr.FLAG_CONFIG}", output)
+
+    def test_task_pr_still_needs_issue_link_and_sonar_exception(self):
+        code, output = self.run_main(PR_TITLE="fix: x", PR_BODY=GOOD_BODY, HEAD_REF="fix/12-x", BASE_REF="develop")
+        self.assertEqual(code, 1)
+        self.assertIn("needs an issue link", output)
+        self.assertIn(check_pr.EXCEPTION_SONAR, output)
+
+    def test_fork_branch_named_develop_is_checked(self):
+        code, output = self.run_main(HEAD_REPO="someone/dream-ml-refactor")
+        self.assertEqual(code, 1)
+        self.assertIn("needs an issue link", output)
+
+    def test_release_pr_still_protects_the_baseline(self):
+        def git(*args):
+            if args[:2] == ("diff", "--name-status"):
+                return "M\tDocs/baseline/sonar-issues.json\n"
+            return ""
+
+        with mock.patch.object(check_pr, "git", git):
+            env = {"PR_TITLE": "chore(release): x", "PR_BODY": self.RELEASE_BODY, "HEAD_REF": "develop",
+                   "BASE_REF": "main", "HEAD_REPO": REPO, "BASE_REPO": REPO, "BASE_SHA": "b", "HEAD_SHA": "h"}
+            output = io.StringIO()
+            with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(output):
+                self.assertEqual(check_pr.main(), 1)
+        self.assertIn("Docs/baseline/ is frozen", output.getvalue())
 
 
 if __name__ == "__main__":
