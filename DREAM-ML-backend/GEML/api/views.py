@@ -42,6 +42,7 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 
 from .services import create_experiment_logic
+from .paths import resolve_experiment_dir
 from .utils import init_dvc_logic
 from .utils import configure_dvc_remote_logic
 from .utils import start_mlflow_logic
@@ -204,8 +205,8 @@ def init_dvc(request):
                 "status": "Parámetro 'experiment_dir' requerido en el JSON"
             }, status=400)
         
-        # Normalizar ruta del directorio
-        experiment_dir = os.path.abspath(os.path.normpath(experiment_dir))
+        # Rechazar rutas fuera de EXPERIMENTS_DIR
+        experiment_dir = resolve_experiment_dir(experiment_dir)
         
         # Ejecutar lógica de inicialización
         result = init_dvc_logic(experiment_dir)
