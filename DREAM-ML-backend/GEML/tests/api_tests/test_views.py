@@ -896,6 +896,7 @@ class TestGetPipelineConfigView:
     def setup_method(self):
         self.factory = RequestFactory()
 
+    @patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
     @patch('builtins.open', new_callable=mock_open, read_data='{"steps": ["step1", "step2"], "parameters": {}}')
     @patch('os.path.exists')
     def test_successful_pipeline_config_retrieval(self, mock_exists, mock_file):
@@ -922,6 +923,7 @@ class TestGetPipelineConfigView:
         # Verify the file path was checked
         mock_exists.assert_called_once_with('/test/experiment/pipeline_config.json')
 
+    @patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
     @patch('os.path.exists')
     def test_config_not_found_returns_404(self, mock_exists):
         """
@@ -942,6 +944,7 @@ class TestGetPipelineConfigView:
         response_data = json.loads(response.content)
         assert response_data['status'] == 'No hay configuraciones registradas aún.'
 
+    @patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
     @patch('builtins.open', new_callable=mock_open)
     @patch('os.path.exists')
     def test_file_read_error_returns_500(self, mock_exists, mock_file):
@@ -964,6 +967,7 @@ class TestGetPipelineConfigView:
         response_data = json.loads(response.content)
         assert 'Error al leer las configuraciones' in response_data['status']
 
+    @patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
     @patch('builtins.open', new_callable=mock_open, read_data='invalid json {{{')
     @patch('os.path.exists')
     def test_invalid_json_in_config_returns_500(self, mock_exists, mock_file):

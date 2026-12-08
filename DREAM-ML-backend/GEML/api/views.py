@@ -42,7 +42,7 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 
 from .services import create_experiment_logic
-from .paths import resolve_experiment_dir
+from .paths import ExperimentPathError, resolve_experiment_dir
 from .utils import init_dvc_logic
 from .utils import configure_dvc_remote_logic
 from .utils import start_mlflow_logic
@@ -895,7 +895,10 @@ def train_model(request):
 
 @require_safe
 def get_pipeline_config(request):
-    directory_path = request.GET.get("directory_path")
+    try:
+        directory_path = resolve_experiment_dir(request.GET.get("directory_path"))
+    except ExperimentPathError as e:
+        return JsonResponse({"status": str(e)}, status=400)
     pipeline_config_path = os.path.join(directory_path, "pipeline_config.json")
 
     if not os.path.exists(pipeline_config_path):

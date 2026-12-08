@@ -21,7 +21,8 @@ def test_unsafe_methods_return_405(view, method):
 
 
 @pytest.mark.unit
-def test_get_pipeline_config_still_answers_get(tmp_path):
+def test_get_pipeline_config_still_answers_get(tmp_path, settings):
+    settings.EXPERIMENTS_DIR = str(tmp_path.parent)
     (tmp_path / "pipeline_config.json").write_text('{"steps": []}', encoding="utf-8")
     request = RequestFactory().get("/", {"directory_path": str(tmp_path)})
 
@@ -32,7 +33,8 @@ def test_get_pipeline_config_still_answers_get(tmp_path):
 
 
 @pytest.mark.unit
-def test_get_pipeline_config_does_not_need_a_csrf_token(tmp_path):
+def test_get_pipeline_config_does_not_need_a_csrf_token(tmp_path, settings):
+    settings.EXPERIMENTS_DIR = str(tmp_path.parent)
     client = Client(enforce_csrf_checks=True)
 
     response = client.get("/api/get-pipeline-config/", {"directory_path": str(tmp_path)})
