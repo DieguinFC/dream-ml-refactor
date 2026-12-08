@@ -131,6 +131,7 @@ class TestInitDvcView:
     def setup_method(self):
         self.factory = RequestFactory()
 
+    @patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
     @patch('api.views.init_dvc_logic')
     def test_successful_dvc_initialization(self, mock_init_dvc_logic):
         """
@@ -2081,6 +2082,7 @@ class TestErrorHandlingScenarios(TestCase):
         response_data = json.loads(response.content)
         self.assertEqual(response_data['type'], 'filesystem_error')
 
+    @patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
     @patch('api.views.init_dvc_logic')
     def test_subprocess_error_init_dvc(self, mock_init_logic):
         # Arrange
@@ -2101,6 +2103,7 @@ class TestErrorHandlingScenarios(TestCase):
         response_data = json.loads(response.content)
         self.assertIn('Error al ejecutar comando', response_data['status'])
 
+    @patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
     @patch('api.views.init_dvc_logic')
     def test_permission_error_init_dvc(self, mock_init_logic):
         # Arrange
