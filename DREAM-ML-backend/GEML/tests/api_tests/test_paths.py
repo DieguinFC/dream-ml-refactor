@@ -1,4 +1,5 @@
-"""Tests for experiment path validation and its use in init-dvc (#130)."""
+"""Tests for experiment path validation and its use in init-dvc (#130) and
+get-pipeline-config (#145)."""
 
 import json
 import os
@@ -34,6 +35,12 @@ def post_init_dvc(experiment_dir):
         content_type="application/json",
     )
     response = views.init_dvc(request)
+    return response.status_code, json.loads(response.content)
+
+
+def get_pipeline_config(params):
+    request = RequestFactory().get("/api/get-pipeline-config/", params)
+    response = views.get_pipeline_config(request)
     return response.status_code, json.loads(response.content)
 
 
@@ -142,3 +149,58 @@ class TestInitDvcPathValidation:
         assert body["directory"] == requested
         assert body["status"].startswith("Error de validación: ")
         logic.assert_not_called()
+
+
+@pytest.mark.unit
+class TestGetPipelineConfigPathValidation:
+    @pytest.mark.parametrize(
+        "params",
+        [
+            {"directory_path": "/"},
+            {"directory_path": "../outside"},
+            {},
+        ],
+    )
+    def test_invalid_path_answers_400(self, base_dir, params):
+        status, body = get_pipeline_config(params)
+
+        assert status == 400
+        assert set(body) == {"status"}
+
+    def test_outside_folder_is_never_read(self, base_dir):
+        outside = base_dir.parent / "outside"
+        outside.mkdir()
+        (outside / "pipeline_config.json").write_text('{"steps": []}', encoding="utf-8")
+
+        status, body = get_pipeline_config({"directory_path": str(outside)})
+
+        assert status == 400
+        assert body == {"status": "La ruta está fuera de EXPERIMENTS_DIR"}
+
+    def test_missing_folder_inside_the_base_answers_400(self, base_dir):
+        status, body = get_pipeline_config({"directory_path": str(base_dir / "missing")})
+
+        assert status == 400
+        assert body == {"status": "La carpeta del experimento no existe"}
+
+    def test_config_inside_the_base_answers_200(self, exp_dir):
+        (exp_dir / "pipeline_config.json").write_text('{"steps": [{"step": "eda"}]}', encoding="utf-8")
+
+        status, body = get_pipeline_config({"directory_path": str(exp_dir)})
+
+        assert status == 200
+        assert body == {"steps": [{"step": "eda"}]}
+
+    def test_folder_without_config_answers_404(self, exp_dir):
+        status, body = get_pipeline_config({"directory_path": str(exp_dir)})
+
+        assert status == 404
+        assert body == {"status": "No hay configuraciones registradas aún."}
+
+    def test_invalid_config_answers_500(self, exp_dir):
+        (exp_dir / "pipeline_config.json").write_text("invalid json {{{", encoding="utf-8")
+
+        status, body = get_pipeline_config({"directory_path": str(exp_dir)})
+
+        assert status == 500
+        assert body["status"].startswith("Error al leer las configuraciones: ")
