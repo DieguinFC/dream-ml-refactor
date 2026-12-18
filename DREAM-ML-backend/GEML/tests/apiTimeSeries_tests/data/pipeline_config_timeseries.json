@@ -1,0 +1,70 @@
+{
+    "experiment_id": "0123456789abcdef0123456789abcdef",
+    "experiment_name": "Exp_20260101_120000_01234567",
+    "created_at": "2026-01-01T12:00:00",
+    "server_timezone": ["UTC", "UTC"],
+    "steps": [
+        {
+            "step": "data_cleaning",
+            "run_id": "00000000000000000000000000000001",
+            "inputs": {},
+            "outputs": {
+                "raw_data": {"path": "raw/series.csv", "dvc_file": "raw/series.csv.dvc"},
+                "processed_eda": {
+                    "path": "processed/processed_eda_series.csv",
+                    "dvc_file": "processed/processed_eda_series.csv.dvc"
+                }
+            },
+            "parameters": {"optional_methods": []},
+            "cleaning_report": {"initial_rows": 80, "initial_columns": ["date", "x1", "y"]},
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission__kg": 0.0}
+        },
+        {
+            "step": "generate_eda",
+            "dataset_type": "eda",
+            "input_csv": "processed/processed_eda_series.csv",
+            "ydata_report_path": "eda_reports/ydata_report_eda.html",
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission__kg": 0.0}
+        },
+        {
+            "step": "data_encoding",
+            "raw_file_path": "processed/processed_eda_series.csv",
+            "processed_train_path": "processed/processed_train_processed_eda_series.csv",
+            "parameters": {
+                "input_features": ["x1"],
+                "target_variables": ["y"],
+                "encode_target_ohe": false,
+                "encode_target_label": false,
+                "lag_periods": 0,
+                "lag_nan_handling": "leave_as_is",
+                "date_column": "date"
+            },
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission__kg": 0.0}
+        },
+        {
+            "step": "train_xgboost",
+            "model_name": "XGBoost_TS_Model",
+            "date_col_name": "date",
+            "target_variable": "y",
+            "input_features": ["x1"],
+            "forecast_horizon": 1,
+            "split_ratios": {"train": 0.7, "val": 0.15, "test": 0.15},
+            "hyperparameter_search_strategy": "manual",
+            "optimization_metric": "val_rmse",
+            "hyperparameters": {"n_estimators": 5, "max_depth": 2, "learning_rate": 0.1},
+            "grid_search": {"use_grid_search": false, "best_params": null, "grid_search_params": null},
+            "random_search": {
+                "use_random_search": false,
+                "n_random_iterations": null,
+                "random_search_params": null,
+                "best_params": null
+            },
+            "features_used": ["x1"],
+            "val_metrics": {"val_rmse": 1.0},
+            "test_metrics": {"test_rmse": 1.0},
+            "model_path": "/app/experimentos/Exp_20260101_120000_01234567/XGBoost_TS_Model.pkl",
+            "artifacts": {"val": {}, "test": {}},
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission_kg": 0.0}
+        }
+    ]
+}
