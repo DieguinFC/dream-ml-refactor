@@ -32,6 +32,7 @@ from typing import Dict
 # Librerias de terceros
 # ─────────────────────────────────────────────────────────────────────────────
 import mlflow
+import numpy as np
 import pandas as pd
 import psutil
 import sweetviz as sv
@@ -655,6 +656,9 @@ def generate_eda_logic(
     
     # Generar reporte Sweetviz (solo si no existe)
     if not os.path.exists(abs_sweetviz_report):
+        # Sweetviz leaves np.seterr(all="raise") active; restore it so that later
+        # steps in the same process (training in a replay) are not affected.
+        numpy_error_state = np.geterr()
         try:
             reporte_sweetviz = sv.analyze(df_limpio)
             reporte_sweetviz.show_html(filepath=abs_sweetviz_report, open_browser=False)
@@ -662,6 +666,8 @@ def generate_eda_logic(
         except Exception as e:
             logger.error(f"Error al generar reporte Sweetviz: {e}", exc_info=True)
             raise RuntimeError(f"Error al generar reporte Sweetviz: {e}")
+        finally:
+            np.seterr(**numpy_error_state)
     else:
         logger.info(f"Reporte Sweetviz ya existe: {abs_sweetviz_report}")
 
