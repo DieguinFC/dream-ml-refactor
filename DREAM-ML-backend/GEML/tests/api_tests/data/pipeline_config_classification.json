@@ -1,0 +1,80 @@
+{
+    "experiment_id": "0123456789abcdef0123456789abcdef",
+    "experiment_name": "Exp_20260101_120000_01234567",
+    "created_at": "2026-01-01T12:00:00",
+    "server_timezone": ["UTC", "UTC"],
+    "steps": [
+        {
+            "step": "data_cleaning",
+            "run_id": "00000000000000000000000000000001",
+            "inputs": {},
+            "outputs": {
+                "raw_data": {"path": "raw/data.csv", "dvc_file": "raw/data.csv.dvc"},
+                "processed_eda": {
+                    "path": "processed/processed_eda_data.csv",
+                    "dvc_file": "processed/processed_eda_data.csv.dvc"
+                }
+            },
+            "parameters": {
+                "eliminar_duplicados": false,
+                "filtrar_outliers": false,
+                "relleno_valores_numericos": "dejar",
+                "valor_imputacion": null
+            },
+            "cleaning_report": {"initial_rows": 60, "initial_columns": ["x1", "x2", "target"]},
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission__kg": 0.0}
+        },
+        {
+            "step": "generate_eda",
+            "dataset_type": "eda",
+            "input_csv": "processed/processed_eda_data.csv",
+            "ydata_report_path": "eda_reports/ydata_report_eda.html",
+            "sweetviz_report_path": "eda_reports/sweetviz_report_eda.html",
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission__kg": 0.0}
+        },
+        {
+            "step": "data_encoding",
+            "raw_file_path": "processed/processed_eda_data.csv",
+            "processed_train_path": "processed/processed_train_processed_eda_data.csv",
+            "parameters": {
+                "input_features": ["x1", "x2"],
+                "target_variables": ["target"],
+                "encode_target_ohe": false,
+                "encode_target_label": false
+            },
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission__kg": 0.0}
+        },
+        {
+            "step": "train_logistic_regression",
+            "model_name": "LogisticRegression_Model",
+            "input_features": ["x1", "x2"],
+            "target_variable": "target",
+            "split_ratios": {"train": 0.7, "val": 0.15, "test": 0.15},
+            "hyperparameters": {"C": 1.0, "max_iter": 200},
+            "hyperparameter_search_strategy": "none",
+            "grid_search": {"use_grid_search": false, "best_params": null, "param_grid": null},
+            "random_search": {
+                "use_random_search": false,
+                "n_random_iterations": null,
+                "random_search_params": null,
+                "best_params": null
+            },
+            "bayesian_search": {
+                "use_bayesian_search": false,
+                "n_trials": null,
+                "n_initial_points": null,
+                "timeout_seconds": null,
+                "bayesian_search_params": null,
+                "best_params": null,
+                "best_score": null,
+                "optimization_time_seconds": null,
+                "n_completed_trials": null
+            },
+            "val_metrics": {"accuracy": 0.9},
+            "test_metrics": {"accuracy": 0.9},
+            "model_path": "models/model.pkl",
+            "artifacts": {"val": {}, "test": {}},
+            "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission_kg": 0.0}
+        }
+    ]
+}
