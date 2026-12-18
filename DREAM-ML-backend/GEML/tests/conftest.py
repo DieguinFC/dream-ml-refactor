@@ -130,6 +130,10 @@ def isolated_mlflow(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     # set_experiment() stores a process-wide id; monkeypatch restores it.
     monkeypatch.setattr(fluent, "_active_experiment_id", None)
+    # Runs left active by other tests belong to another store: use a clean
+    # stack so they are neither reused nor ended against this store.
+    monkeypatch.setattr(fluent, "_active_run_stack", [])
+    monkeypatch.setattr(fluent, "_last_active_run_id", None)
     monkeypatch.delenv("MLFLOW_EXPERIMENT_ID", raising=False)
     mlflow.set_tracking_uri(f"sqlite:///{db_path.as_posix()}")
 
