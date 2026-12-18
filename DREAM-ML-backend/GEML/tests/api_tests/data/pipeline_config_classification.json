@@ -72,7 +72,7 @@
             },
             "val_metrics": {"accuracy": 0.9},
             "test_metrics": {"accuracy": 0.9},
-            "model_path": "models/model.pkl",
+            "model_path": "/app/experimentos/Exp_20260101_120000_01234567/LogisticRegression_Model.pkl",
             "artifacts": {"val": {}, "test": {}},
             "energy_metrics": {"energy_consumed_total_kWh": 0.0, "carbon_emission_kg": 0.0}
         }

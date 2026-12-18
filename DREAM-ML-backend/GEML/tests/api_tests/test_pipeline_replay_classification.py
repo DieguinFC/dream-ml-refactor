@@ -10,7 +10,9 @@ nothing here depends on it. CodeCarbon is disabled for the whole suite in confte
 
 `data/pipeline_config_classification.json` is an example of the config the app writes.
 The replay input comes from it, and the config the replay produces must have the same
-steps and keys, so that a later change to the format is noticed.
+steps and the same top-level keys in each step, so that a later change to the format is
+noticed. Nested keys are not compared. The spelling `carbon_emission__kg` in three
+steps and `carbon_emission_kg` in the training step is how the services write it.
 """
 import csv
 import io
@@ -19,6 +21,7 @@ import os
 import subprocess
 from pathlib import Path
 
+import numpy as np
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from mlflow.tracking import MlflowClient
@@ -94,9 +97,13 @@ def git_subjects(folder):
 def test_replay_runs_cleaning_eda_encoding_and_training(base_dir, source_experiment):
     config = example_config()
     config["experiment_name"] = source_experiment
+    # The replay edits the step dicts it receives, so take the expected shape first.
+    expected_shape = shape(config)
+    numpy_errors = np.geterr()
 
     result = services.run_pipeline_logic({"pipeline_config": config})
 
+    assert np.geterr() == numpy_errors  # Sweetviz leaves NumPy's error state alone (#110)
     assert set(result) == {
         "status", "experiment_dir", "data_cleaning", "eda", "data_encoding", "training", "summary_pdf_path",
     }
@@ -120,7 +127,7 @@ def test_replay_runs_cleaning_eda_encoding_and_training(base_dir, source_experim
     # The new experiment's config has the steps in order and the keys of the example.
     produced = json.loads(Path(folder, "pipeline_config.json").read_text())
     assert [step["step"] for step in produced["steps"]] == STEPS
-    assert shape(produced) == shape(config)
+    assert shape(produced) == expected_shape
 
     # The config of each step is versioned with DVC and committed, in step order.
     config_commits = [s for s in git_subjects(folder) if s.startswith("Update pipeline_config.json after")]
