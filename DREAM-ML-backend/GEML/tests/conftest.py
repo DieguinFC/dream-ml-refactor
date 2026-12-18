@@ -113,16 +113,24 @@ def set_global_seed():
 
 
 @pytest.fixture
-def isolated_mlflow(tmp_path):
-    """Provide an isolated MLflow file store for integration tests."""
+def isolated_mlflow(tmp_path, monkeypatch):
+    """Provide an isolated MLflow SQLite store, like the one the services use.
+
+    The store is ``tmp_path/shared_mlflow.db``, mirroring
+    ``sqlite:///<EXPERIMENTS_DIR>/shared_mlflow.db`` in the services. The
+    working directory moves to ``tmp_path`` so that the default relative
+    artifact root (``./mlruns``) also stays inside it.
+
+    Yields the path of the database file.
+    """
     tracking_uri = mlflow.get_tracking_uri()
-    mlruns_dir = tmp_path / "mlruns"
-    mlruns_dir.mkdir()
-    mlflow.set_tracking_uri(mlruns_dir.as_uri())
+    db_path = tmp_path / "shared_mlflow.db"
+    monkeypatch.chdir(tmp_path)
+    mlflow.set_tracking_uri(f"sqlite:///{db_path.as_posix()}")
 
     try:
-        yield mlruns_dir
+        yield db_path
     finally:
-        if mlflow.active_run() is not None:
+        while mlflow.active_run() is not None:
             mlflow.end_run()
         mlflow.set_tracking_uri(tracking_uri)
