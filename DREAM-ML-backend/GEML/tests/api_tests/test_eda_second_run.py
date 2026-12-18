@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import codecarbon
+import numpy as np
 import pytest
 
 from api import services
@@ -168,3 +169,49 @@ def test_regenerated_report_is_still_committed(experiment_dir, report_html):
         "Add EDA reports for dataset_type 'eda'",
         "Update pipeline_config.json after generate_eda step",
     ]
+
+
+@pytest.fixture
+def numpy_error_state():
+    """The NumPy error state before the test; restored after, even if the test fails."""
+    state = np.geterr()
+    yield state
+    np.seterr(**state)
+
+
+def _sweetviz_that_raises_on_float_errors(monkeypatch, fail_on_show=False):
+    """Sweetviz calls np.seterr(all="raise") while it builds a report (#110)."""
+
+    class Report:
+        def show_html(self, filepath, open_browser):
+            if fail_on_show:
+                raise ValueError("cannot write the report")
+            with open(filepath, "w") as f:
+                f.write("<html>report</html>")
+
+    def analyze(df):
+        np.seterr(all="raise")
+        return Report()
+
+    monkeypatch.setattr(services.sv, "analyze", analyze)
+
+
+def test_eda_leaves_the_numpy_error_state_as_it_found_it(
+    experiment_dir, monkeypatch, numpy_error_state
+):
+    _sweetviz_that_raises_on_float_errors(monkeypatch)
+
+    generate_eda_logic("eda", str(experiment_dir), "run-id")
+
+    assert np.geterr() == numpy_error_state
+
+
+def test_numpy_error_state_is_restored_when_sweetviz_fails(
+    experiment_dir, monkeypatch, numpy_error_state
+):
+    _sweetviz_that_raises_on_float_errors(monkeypatch, fail_on_show=True)
+
+    with pytest.raises(RuntimeError, match="Sweetviz"):
+        generate_eda_logic("eda", str(experiment_dir), "run-id")
+
+    assert np.geterr() == numpy_error_state
