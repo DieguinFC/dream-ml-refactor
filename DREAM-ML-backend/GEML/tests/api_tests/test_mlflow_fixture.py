@@ -38,8 +38,7 @@ def test_run_logged_through_fixture_can_be_read_back(isolated_mlflow, tmp_path):
 
 
 def test_store_and_artifacts_stay_under_tmp_path(isolated_mlflow, tmp_path):
-    assert isolated_mlflow == tmp_path / "shared_mlflow.db"
-    assert mlflow.get_tracking_uri().startswith("sqlite:///")
+    assert mlflow.get_tracking_uri() == f"sqlite:///{isolated_mlflow.as_posix()}"
 
     artifact = tmp_path / "note.txt"
     artifact.write_text("hello")

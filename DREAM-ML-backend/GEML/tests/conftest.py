@@ -123,14 +123,21 @@ def isolated_mlflow(tmp_path, monkeypatch):
 
     Yields the path of the database file.
     """
+    from mlflow.tracking import fluent
+
     tracking_uri = mlflow.get_tracking_uri()
     db_path = tmp_path / "shared_mlflow.db"
     monkeypatch.chdir(tmp_path)
+    # set_experiment() stores a process-wide id; monkeypatch restores it.
+    monkeypatch.setattr(fluent, "_active_experiment_id", None)
+    monkeypatch.delenv("MLFLOW_EXPERIMENT_ID", raising=False)
     mlflow.set_tracking_uri(f"sqlite:///{db_path.as_posix()}")
 
     try:
         yield db_path
     finally:
-        while mlflow.active_run() is not None:
-            mlflow.end_run()
-        mlflow.set_tracking_uri(tracking_uri)
+        try:
+            while mlflow.active_run() is not None:
+                mlflow.end_run()
+        finally:
+            mlflow.set_tracking_uri(tracking_uri)
