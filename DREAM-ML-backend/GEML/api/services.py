@@ -1237,7 +1237,8 @@ def train_model_logic(dataset_file, data: dict) -> dict:
             }
 
         except Exception as e:
-            mlflow.end_run(status="FAILED")
+            # The `with` block marks the run as FAILED when this exception leaves it. Ending the
+            # run here first made `set_tag` open a second run in the "Default" experiment.
             mlflow.set_tag("training_status", "failed")
             logger.error(f"Error durante el entrenamiento: {str(e)}", exc_info=True)
             raise RuntimeError(f"Error en el proceso de entrenamiento: {str(e)}")
