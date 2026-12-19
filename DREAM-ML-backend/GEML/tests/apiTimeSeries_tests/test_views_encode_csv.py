@@ -10,6 +10,7 @@ import mlflow
 from apiTimeSeries.views import encode_csv
 
 
+@patch('apiTimeSeries.views.resolve_experiment_dir', new=lambda path, **_: path)
 class TestEncodeCSVView:
     """Test suite for encode_csv Django view function"""
     
