@@ -26,6 +26,8 @@ from django.test import RequestFactory, TestCase
 from django.http import JsonResponse
 from django.core.files.uploadedfile import SimpleUploadedFile
 
+from api.paths import ExperimentNotFoundError
+
 # Import views using direct import
 try:
     from api import views
@@ -34,6 +36,11 @@ except ImportError:
         from GEML.api import views
     except ImportError:
         import views
+
+
+def _missing_folder(path, **_):
+    """Stand-in for resolve_experiment_dir when the folder is not there."""
+    raise ExperimentNotFoundError("La carpeta del experimento no existe")
 
 
 @pytest.mark.django_db
@@ -185,6 +192,7 @@ class TestInitDvcView:
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
 class TestConfigureDvcRemoteView:
     """Tests for configure_dvc_remote() endpoint."""
 
@@ -463,6 +471,7 @@ class TestAnalyzeCsvView:
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
 class TestUploadAndCleanCsvView:
     """Tests for upload_and_clean_csv() endpoint."""
 
@@ -709,6 +718,7 @@ Tests for generar_reporte_eda(), encode_csv()
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
 class TestGenerarReporteEdaView:
     """Tests for generar_reporte_eda() endpoint."""
 
@@ -1288,6 +1298,7 @@ class TestGetExperimentSummaryView:
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
 class TestEncodeCsvView:
     """Tests for encode_csv() endpoint."""
 
@@ -1521,6 +1532,7 @@ Tests for start_jupyter()
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
 class TestStartJupyterView:
     """Tests for start_jupyter() endpoint."""
 
@@ -1744,6 +1756,7 @@ Tests for train_model()
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.resolve_experiment_dir', new=lambda path, **_: path)
 class TestTrainModelView:
     """Tests for train_model() endpoint."""
 
@@ -1896,6 +1909,7 @@ class TestTrainModelView:
         assert response_data['status'] == 'error'
         assert 'JSON inválido' in response_data['message']
 
+    @patch('api.views.resolve_experiment_dir', new=_missing_folder)
     @patch('os.path.isdir')
     def test_invalid_experiment_directory_returns_404(self, mock_isdir):
         """

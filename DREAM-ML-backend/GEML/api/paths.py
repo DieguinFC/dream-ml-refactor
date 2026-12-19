@@ -9,6 +9,10 @@ class ExperimentPathError(ValueError):
     """The requested folder is not allowed."""
 
 
+class ExperimentNotFoundError(ExperimentPathError):
+    """The folder is inside EXPERIMENTS_DIR but does not exist."""
+
+
 def resolve_experiment_dir(raw_path, allow_base=False) -> str:
     """Return the real path of ``raw_path`` if it is an existing folder inside
     EXPERIMENTS_DIR.
@@ -29,5 +33,5 @@ def resolve_experiment_dir(raw_path, allow_base=False) -> str:
         raise ExperimentPathError("La ruta está fuera de EXPERIMENTS_DIR")
     # Checked after the containment test, so nothing reveals what exists outside.
     if not os.path.isdir(path):
-        raise ExperimentPathError("La carpeta del experimento no existe")
+        raise ExperimentNotFoundError("La carpeta del experimento no existe")
     return path
