@@ -41,6 +41,7 @@ from mlflow import (
     set_tracking_uri, start_run
 )
 from mlflow.tracking import MlflowClient
+from django.conf import settings
 from ydata_profiling import ProfileReport
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -48,6 +49,7 @@ from ydata_profiling import ProfileReport
 # ─────────────────────────────────────────────────────────────────────────────
 from .data_cleaning import limpiar_datos
 from .data_encoding import codificar_datos
+from .paths import resolve_replay_source
 from .train import (
     train_logistic_regression_model,
     train_mlp_model,
@@ -1264,7 +1266,7 @@ def run_pipeline_logic(data):
     """
     try:
         logger.info("Iniciando run_pipeline_logic...")
-        base_dir = os.environ.get('EXPERIMENTS_DIR', '/app/experimentos')
+        base_dir = settings.EXPERIMENTS_DIR
         pipeline_config = data.get("pipeline_config")
         run_eda_flag = data.get("run_eda", False)
 
@@ -1272,6 +1274,7 @@ def run_pipeline_logic(data):
             raise ValueError("La ruta base no es válida.")
         if not pipeline_config or "steps" not in pipeline_config:
             raise ValueError("No se recibió pipeline_config o no tiene 'steps'.")
+        old_experiment_dir, raw_rel_path = resolve_replay_source(pipeline_config)
 
         # 1. Crear NUEVO experimento.
         logger.info("Creando nuevo experimento...")
@@ -1290,12 +1293,6 @@ def run_pipeline_logic(data):
 
         # 3. Recuperar el archivo raw del experimento anterior.
         logger.info("Recuperando el archivo raw del experimento anterior...")
-        old_experiment_name = pipeline_config.get("experiment_name")
-        if old_experiment_name:
-            old_experiment_dir = os.path.join(base_dir, old_experiment_name)
-
-        # Asumimos que el primer step (data_cleaning) contiene la salida del raw_data.
-        raw_rel_path = pipeline_config["steps"][0]["outputs"]["raw_data"]["path"]
         logger.info(f"Ruta relativa del archivo raw: {raw_rel_path}")
         new_raw_dir = os.path.join(new_experiment_dir, "raw")
         os.makedirs(new_raw_dir, exist_ok=True)
