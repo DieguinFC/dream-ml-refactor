@@ -32,6 +32,7 @@ import mlflow
 # ─────────────────────────────────────────────────────────────────────────────
 # Django
 # ─────────────────────────────────────────────────────────────────────────────
+from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_safe
@@ -42,7 +43,12 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 
 from .services import create_experiment_logic
-from .paths import ExperimentNotFoundError, ExperimentPathError, resolve_experiment_dir
+from .paths import (
+    ExperimentNotFoundError,
+    ExperimentPathError,
+    resolve_experiment_dir,
+    try_resolve_experiment_dir,
+)
 from .utils import init_dvc_logic
 from .utils import configure_dvc_remote_logic
 from .utils import start_mlflow_logic
@@ -103,15 +109,20 @@ def create_experiment(request):
     
     try:
         # Obtener directorio base de la configuración
-        base_dir = os.environ.get('EXPERIMENTS_DIR', '/app/experimentos')
-        
+        base_dir = settings.EXPERIMENTS_DIR
+
         # Intentar obtener ruta alternativa del cuerpo (si se envía)
         try:
             if request.body:
                 data = json.loads(request.body)
                 custom_dir = data.get('directory_path')
-                if custom_dir and os.path.isdir(custom_dir):
-                    base_dir = custom_dir
+                if custom_dir:
+                    base_dir, refusal = try_resolve_experiment_dir(custom_dir, allow_base=True)
+                    if refusal:
+                        return JsonResponse(
+                            {"status": "El 'directory_path' no es válido o está fuera de EXPERIMENTS_DIR."},
+                            status=400
+                        )
         except json.JSONDecodeError:
             logger.warning("Cuerpo de solicitud no es JSON válido, usando directorio por defecto")
         
@@ -400,10 +411,10 @@ def start_mlflow(request) -> JsonResponse:
                 status=400
             )
         
-        if not os.path.isdir(base_dir):
-            logger.error(f"Directorio inválido: '{base_dir}'")
+        base_dir, refusal = try_resolve_experiment_dir(base_dir, allow_base=True)
+        if refusal:
             return JsonResponse(
-                {"status": f"La ruta '{base_dir}' no es un directorio válido."}, 
+                {"status": "La ruta no es un directorio válido."},
                 status=400
             )
 
@@ -977,8 +988,8 @@ def get_experiment_summary(request):
     a partir de pipeline_config.json.
     Espera "?directory_path=<ruta>" en GET.
     """
-    directory_path = request.GET.get("directory_path")
-    if not directory_path or not os.path.isdir(directory_path):
+    directory_path, refusal = try_resolve_experiment_dir(request.GET.get("directory_path"))
+    if refusal:
         return JsonResponse({"status": "La ruta del experimento no es válida."}, status=400)
 
     pipeline_config_path = os.path.join(directory_path, "pipeline_config.json")
