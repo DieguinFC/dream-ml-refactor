@@ -1120,8 +1120,6 @@ class PipelineService():
                 raise ValueError("La ruta base no es válida.")
             if not pipeline_config or "steps" not in pipeline_config:
                 raise ValueError("No se recibió pipeline_config o no tiene 'steps'.")
-
-            # Check where the raw file is read from before creating anything.
             old_experiment_dir, raw_rel_path = resolve_replay_source(pipeline_config)
 
             # 1. Crear NUEVO experimento.
@@ -1141,7 +1139,6 @@ class PipelineService():
 
             # 3. Recuperar el archivo raw del experimento anterior.
             logger.info("Recuperando el archivo raw del experimento anterior...")
-            # The first step (data_cleaning) holds the raw_data output; its path was checked above.
             logger.info(f"Ruta relativa del archivo raw: {raw_rel_path}")
             new_raw_dir = os.path.join(new_experiment_dir, "raw")
             os.makedirs(new_raw_dir, exist_ok=True)
