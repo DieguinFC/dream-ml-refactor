@@ -147,10 +147,10 @@ def upload_and_clean_csv(request):
             try:
                 experiment_dir = resolve_experiment_dir(experiment_dir)
             except ExperimentNotFoundError as e:
-                logger.warning("Ruta de experimento rechazada: %s", e)
+                logger.warning("Rejected experiment folder: %s", e)
                 return JsonResponse({"status": f"La ruta '{experiment_dir}' no existe o no es un directorio válido."}, status=400)
             except ExperimentPathError as e:
-                logger.warning("Ruta de experimento rechazada: %s", e)
+                logger.warning("Rejected experiment folder: %s", e)
                 return JsonResponse({"status": "La ruta del experimento no existe o no es un directorio válido."}, status=400)
 
             # Validar archivo CSV
@@ -235,7 +235,7 @@ def generate_eda_report(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentPathError as e:
-            logger.warning("Ruta de experimento rechazada: %s", e)
+            logger.warning("Rejected experiment folder: %s", e)
             return JsonResponse({"success": False, "error": "La ruta del experimento no es válida o no existe."}, status=400)
 
         if not run_id:
@@ -334,7 +334,7 @@ def encode_csv(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentPathError as e:
-            logger.warning("Ruta de experimento rechazada: %s", e)
+            logger.warning("Rejected experiment folder: %s", e)
             return JsonResponse({"status": "La ruta del experimento no es válida o no existe."}, status=400)
 
         # Convertir a listas y limpiar espacios
@@ -418,10 +418,10 @@ def train_model(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentNotFoundError as e:
-            logger.warning("Ruta de experimento rechazada: %s", e)
+            logger.warning("Rejected experiment folder: %s", e)
             raise FileNotFoundError("Directorio de experimento inválido") from e
         except ExperimentPathError as e:
-            logger.warning("Ruta de experimento rechazada: %s", e)
+            logger.warning("Rejected experiment folder: %s", e)
             raise ValueError("Directorio de experimento inválido") from e
         data["experiment_dir"] = experiment_dir
 
