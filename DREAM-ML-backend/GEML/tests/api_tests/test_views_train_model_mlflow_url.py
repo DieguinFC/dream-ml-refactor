@@ -18,6 +18,7 @@ EXPECTED_PATH = "/#/experiments/exp-123/runs/run-123"
     ("http://backend:5000", "http://backend:5000"),
     ("https://mlflow.example.com", "https://mlflow.example.com"),
 ])
+@patch("api.views.resolve_experiment_dir", new=lambda path, **_: path)
 @patch("api.views.train_model_logic")
 @patch("api.views.mlflow")
 @patch("api.views.os.path.isdir", return_value=True)
