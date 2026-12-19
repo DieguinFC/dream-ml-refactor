@@ -40,6 +40,33 @@ def resolve_experiment_dir(raw_path, allow_base=False) -> str:
     return path
 
 
+def resolve_replay_source(pipeline_config):
+    """Return ``(source_dir, raw_rel_path)`` for the replay of ``pipeline_config``.
+
+    ``source_dir`` is the experiment named by ``experiment_name``, which must be a
+    direct child of EXPERIMENTS_DIR. It does not have to exist: ``dvc get`` reports
+    that. ``raw_rel_path`` is the raw file of the first step, which must stay inside
+    ``source_dir``. The error messages never include the requested values.
+    """
+    name = pipeline_config.get("experiment_name")
+    if not isinstance(name, str) or not name or "\0" in name:
+        raise ExperimentPathError("El pipeline_config no tiene un experiment_name válido")
+    base = os.path.realpath(settings.EXPERIMENTS_DIR)
+    source_dir = os.path.realpath(os.path.join(base, name))
+    # A single folder name: "..", "a/b", an absolute path or a symlink out all fail here.
+    if os.path.dirname(source_dir) != base:
+        raise ExperimentPathError("El experiment_name está fuera de EXPERIMENTS_DIR")
+
+    raw_rel_path = pipeline_config["steps"][0]["outputs"]["raw_data"]["path"]
+    if not isinstance(raw_rel_path, str) or not raw_rel_path or "\0" in raw_rel_path:
+        raise ExperimentPathError("La ruta del archivo raw es inválida")
+    normalized = os.path.normpath(raw_rel_path)
+    escapes = normalized == ".." or normalized.startswith(("../", "..\\"))
+    if os.path.isabs(normalized) or normalized.startswith(("/", "\\")) or escapes:
+        raise ExperimentPathError("La ruta del archivo raw debe ser relativa al experimento")
+    return source_dir, raw_rel_path
+
+
 def try_resolve_experiment_dir(raw_path, allow_base=False):
     """Like ``resolve_experiment_dir``, but return ``(path, None)`` or ``(None, refusal)``.
 

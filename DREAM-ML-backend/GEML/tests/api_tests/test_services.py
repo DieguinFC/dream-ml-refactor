@@ -194,7 +194,6 @@ class TestCreateExperimentLogic:
         The fixture mock_mlflow_deep shares state across tests causing conflicts.
         """
         pytest.skip("MLflow mock state management issue - requires fixture refactoring")
-        assert result['mlflow_experiment_id'] == 'mlflow_exp_456'
 
     @patch('api.services.time.tzname', ('UTC', 'UTC'))
     @patch('api.services.uuid.uuid4')
@@ -3187,7 +3186,7 @@ class TestTrainModelLogic:
 class TestRunPipelineLogic:
     """Test cases for run_pipeline_logic function."""
 
-    def test_run_pipeline_invalid_base_directory(self):
+    def test_run_pipeline_invalid_base_directory(self, settings):
         """
         Scenario variant: Invalid base directory
         Given: Invalid base directory in data
@@ -3201,12 +3200,12 @@ class TestRunPipelineLogic:
             }
         }
 
-        with patch.dict(os.environ, {'EXPERIMENTS_DIR': '/non/existent/path'}):
-            # Act & Assert
-            with pytest.raises(ValueError, match="La ruta base no es válida"):
-                run_pipeline_logic(data)
+        settings.EXPERIMENTS_DIR = '/non/existent/path'
+        # Act & Assert
+        with pytest.raises(ValueError, match="La ruta base no es válida"):
+            run_pipeline_logic(data)
 
-    def test_run_pipeline_missing_pipeline_config(self, tmp_path):
+    def test_run_pipeline_missing_pipeline_config(self, tmp_path, settings):
         """
         Scenario variant: Missing pipeline config
         Given: No pipeline_config in data
@@ -3216,12 +3215,12 @@ class TestRunPipelineLogic:
         # Arrange
         data = {}
 
-        with patch.dict(os.environ, {'EXPERIMENTS_DIR': str(tmp_path)}):
-            # Act & Assert
-            with pytest.raises(ValueError, match="No se recibió pipeline_config"):
-                run_pipeline_logic(data)
+        settings.EXPERIMENTS_DIR = str(tmp_path)
+        # Act & Assert
+        with pytest.raises(ValueError, match="No se recibió pipeline_config"):
+            run_pipeline_logic(data)
 
-    def test_run_pipeline_invalid_pipeline_config_structure(self, tmp_path):
+    def test_run_pipeline_invalid_pipeline_config_structure(self, tmp_path, settings):
         """
         Scenario variant: Invalid pipeline config structure
         Given: Pipeline config without 'steps'
@@ -3233,10 +3232,10 @@ class TestRunPipelineLogic:
             "pipeline_config": {}  # Missing 'steps'
         }
 
-        with patch.dict(os.environ, {'EXPERIMENTS_DIR': str(tmp_path)}):
-            # Act & Assert
-            with pytest.raises(ValueError, match="no tiene 'steps'"):
-                run_pipeline_logic(data)
+        settings.EXPERIMENTS_DIR = str(tmp_path)
+        # Act & Assert
+        with pytest.raises(ValueError, match="no tiene 'steps'"):
+            run_pipeline_logic(data)
 
 
 @pytest.mark.unit
