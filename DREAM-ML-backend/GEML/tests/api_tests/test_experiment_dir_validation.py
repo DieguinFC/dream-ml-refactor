@@ -122,7 +122,7 @@ def outside_dirs(base_dir):
 @pytest.mark.parametrize("kind", ["absolute", "dotdot", "sibling", "symlink"])
 def test_a_folder_outside_the_base_answers_400(client, untouched, outside_dirs, call, logic, kind):
     if kind not in outside_dirs:
-        pytest.skip("symlinks are not available here")
+        pytest.skip("symlinks need extra privileges on Windows, see #130")
     folder = outside_dirs[kind]
 
     response = call(client, folder)
