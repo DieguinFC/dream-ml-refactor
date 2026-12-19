@@ -540,7 +540,6 @@ class TestUploadAndCleanCsvView:
         response_data = json.loads(response.content)
         assert response_data['status'] == 'La ruta del experimento no se proporcionó.'
 
-    @patch('api.views.resolve_experiment_dir', new=_missing_folder)
     @patch('os.path.isdir')
     def test_invalid_experiment_dir_returns_400(self, mock_isdir):
         """
@@ -560,7 +559,9 @@ class TestUploadAndCleanCsvView:
         })
 
         # Act
-        response = views.upload_and_clean_csv(request)
+        # The class-level patch accepts any path, so this test swaps in the missing-folder one.
+        with patch('api.views.resolve_experiment_dir', new=_missing_folder):
+            response = views.upload_and_clean_csv(request)
 
         # Assert
         assert response.status_code == 400
@@ -839,7 +840,6 @@ class TestGenerarReporteEdaView:
         assert response_data['success'] == False
         assert 'run_id' in response_data['error']
 
-    @patch('api.views.resolve_experiment_dir', new=_missing_folder)
     @patch('os.path.isdir')
     def test_invalid_experiment_dir_returns_400(self, mock_isdir):
         """
@@ -862,7 +862,9 @@ class TestGenerarReporteEdaView:
         )
 
         # Act
-        response = views.generar_reporte_eda(request)
+        # The class-level patch accepts any path, so this test swaps in the missing-folder one.
+        with patch('api.views.resolve_experiment_dir', new=_missing_folder):
+            response = views.generar_reporte_eda(request)
 
         # Assert
         assert response.status_code == 400
@@ -1911,7 +1913,6 @@ class TestTrainModelView:
         assert response_data['status'] == 'error'
         assert 'JSON inválido' in response_data['message']
 
-    @patch('api.views.resolve_experiment_dir', new=_missing_folder)
     @patch('os.path.isdir')
     def test_invalid_experiment_directory_returns_404(self, mock_isdir):
         """
@@ -1932,7 +1933,9 @@ class TestTrainModelView:
         })
 
         # Act
-        response = views.train_model(request)
+        # The class-level patch accepts any path, so this test swaps in the missing-folder one.
+        with patch('api.views.resolve_experiment_dir', new=_missing_folder):
+            response = views.train_model(request)
 
         # Assert
         assert response.status_code == 404
