@@ -1,8 +1,11 @@
 """Validation of the folder paths that clients send to the API."""
 
+import logging
 import os
 
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 
 class ExperimentPathError(ValueError):
@@ -35,3 +38,19 @@ def resolve_experiment_dir(raw_path, allow_base=False) -> str:
     if not os.path.isdir(path):
         raise ExperimentNotFoundError("La carpeta del experimento no existe")
     return path
+
+
+def try_resolve_experiment_dir(raw_path, allow_base=False):
+    """Like ``resolve_experiment_dir``, but return ``(path, None)`` or ``(None, refusal)``.
+
+    ``refusal`` is ``"missing"`` for a folder that is inside EXPERIMENTS_DIR but does not
+    exist, and ``"refused"`` for anything else. The reason is logged without the path.
+    """
+    try:
+        return resolve_experiment_dir(raw_path, allow_base=allow_base), None
+    except ExperimentNotFoundError as e:
+        logger.warning("Rejected experiment folder: %s", e)
+        return None, "missing"
+    except ExperimentPathError as e:
+        logger.warning("Rejected experiment folder: %s", e)
+        return None, "refused"

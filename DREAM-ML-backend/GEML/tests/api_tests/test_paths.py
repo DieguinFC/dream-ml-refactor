@@ -10,7 +10,12 @@ import pytest
 from django.test import RequestFactory
 
 from api import views
-from api.paths import ExperimentNotFoundError, ExperimentPathError, resolve_experiment_dir
+from api.paths import (
+    ExperimentNotFoundError,
+    ExperimentPathError,
+    resolve_experiment_dir,
+    try_resolve_experiment_dir,
+)
 
 
 @pytest.fixture
@@ -59,6 +64,13 @@ class TestResolveExperimentDir:
         with pytest.raises(ExperimentPathError) as outside:
             resolve_experiment_dir(str(base_dir.parent))
         assert not isinstance(outside.value, ExperimentNotFoundError)
+
+    def test_try_resolve_tells_the_refusals_apart_without_raising(self, base_dir, exp_dir):
+        assert try_resolve_experiment_dir(str(exp_dir)) == (os.path.realpath(exp_dir), None)
+        assert try_resolve_experiment_dir(str(base_dir / "missing")) == (None, "missing")
+        assert try_resolve_experiment_dir(str(base_dir.parent)) == (None, "refused")
+        assert try_resolve_experiment_dir(None) == (None, "refused")
+        assert try_resolve_experiment_dir(str(base_dir), allow_base=True) == (os.path.realpath(base_dir), None)
 
     def test_rejects_a_file_inside_the_base(self, base_dir):
         file_path = base_dir / "data.csv"
