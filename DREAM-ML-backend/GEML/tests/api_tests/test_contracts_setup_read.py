@@ -142,9 +142,9 @@ def test_create_experiment_answers_201_with_the_experiment_details(
 
 
 def test_create_experiment_answers_400_when_the_base_folder_is_missing(
-    client, tmp_path, monkeypatch
+    client, tmp_path, settings
 ):
-    monkeypatch.setenv("EXPERIMENTS_DIR", str(tmp_path / "missing"))
+    settings.EXPERIMENTS_DIR = str(tmp_path / "missing")
 
     assert_shape(
         post(client, "create-experiment"), 400, {"status": str, "suggestions": list}

@@ -43,6 +43,16 @@ def _missing_folder(path, **_):
     raise ExperimentNotFoundError("La carpeta del experimento no existe")
 
 
+def _accept_folder(path, **_):
+    """Stand-in for try_resolve_experiment_dir: any non-empty path is accepted."""
+    return (path, None) if path else (None, "refused")
+
+
+def _refuse_missing_folder(path, **_):
+    """Stand-in for try_resolve_experiment_dir when the folder is not there."""
+    return None, "missing"
+
+
 @pytest.mark.django_db
 class TestCreateExperimentView(TestCase):
     def setUp(self):
@@ -239,6 +249,7 @@ class TestConfigureDvcRemoteView:
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.try_resolve_experiment_dir', new=_accept_folder)
 class TestStartMlflowView:
     """Tests for start_mlflow() endpoint."""
 
@@ -1118,6 +1129,7 @@ class TestRunPipelineView:
 
 @pytest.mark.django_db
 @pytest.mark.unit
+@patch('api.views.try_resolve_experiment_dir', new=_accept_folder)
 class TestGetExperimentSummaryView:
     """Tests for get_experiment_summary() endpoint."""
 
@@ -1174,7 +1186,8 @@ class TestGetExperimentSummaryView:
         request = self.factory.get('/get-experiment-summary/?directory_path=/invalid/path')
 
         # Act
-        response = views.get_experiment_summary(request)
+        with patch('api.views.try_resolve_experiment_dir', new=_refuse_missing_folder):
+            response = views.get_experiment_summary(request)
 
         # Assert
         assert response.status_code == 400
@@ -2145,6 +2158,7 @@ class TestErrorHandlingScenarios(TestCase):
         response_data = json.loads(response.content)
         self.assertEqual(response_data['status'], 'Error de permisos en el sistema de archivos')
 
+    @patch('api.views.try_resolve_experiment_dir', new=_accept_folder)
     @patch('api.views.start_mlflow_logic')
     @patch('os.path.isdir')
     def test_runtime_error_start_mlflow(self, mock_isdir, mock_start_logic):
@@ -2211,6 +2225,7 @@ class TestErrorHandlingScenarios(TestCase):
         response_data = json.loads(response.content)
         self.assertFalse(response_data['success'])
 
+    @patch('api.views.try_resolve_experiment_dir', new=_accept_folder)
     @patch('api.views.generate_experiment_summary_pdf')
     @patch('os.path.exists')
     @patch('os.path.isdir')
