@@ -6,16 +6,15 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.http import JsonResponse
 
 # Import the view function to test
-from api.paths import ExperimentNotFoundError
 from apiTimeSeries.views import train_model
 
 
 def _missing_folder(path, **_):
-    """Stand-in for resolve_experiment_dir when the folder is not there."""
-    raise ExperimentNotFoundError("La carpeta del experimento no existe")
+    """Stand-in for try_resolve_experiment_dir when the folder is not there."""
+    return None, "missing"
 
 
-@patch('apiTimeSeries.views.resolve_experiment_dir', new=lambda path, **_: path)
+@patch('apiTimeSeries.views.try_resolve_experiment_dir', new=lambda path, **_: (path, None))
 class TestTrainModelView:
     """Test cases for the train_model Django view function."""
     
@@ -157,7 +156,7 @@ class TestTrainModelView:
         
         # Act
         # The class-level patch accepts any path, so this test swaps in the missing-folder one.
-        with patch('apiTimeSeries.views.resolve_experiment_dir', new=_missing_folder):
+        with patch('apiTimeSeries.views.try_resolve_experiment_dir', new=_missing_folder):
             response = train_model(request)
         
         # Assert

@@ -14,16 +14,15 @@ from django.http import JsonResponse
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 # Import the view function to test
-from api.paths import ExperimentNotFoundError
 from apiTimeSeries.views import upload_and_clean_csv
 
 
 def _missing_folder(path, **_):
-    """Stand-in for resolve_experiment_dir when the folder is not there."""
-    raise ExperimentNotFoundError("La carpeta del experimento no existe")
+    """Stand-in for try_resolve_experiment_dir when the folder is not there."""
+    return None, "missing"
 
 
-@patch('apiTimeSeries.views.resolve_experiment_dir', new=lambda path, **_: path)
+@patch('apiTimeSeries.views.try_resolve_experiment_dir', new=lambda path, **_: (path, None))
 class TestUploadAndCleanCSV:
     """Test class for upload_and_clean_csv Django view."""
     
@@ -272,7 +271,7 @@ class TestUploadAndCleanCSV:
         
         # Act
         # The class-level patch accepts any path, so this test swaps in the missing-folder one.
-        with patch('apiTimeSeries.views.resolve_experiment_dir', new=_missing_folder):
+        with patch('apiTimeSeries.views.try_resolve_experiment_dir', new=_missing_folder):
             response = upload_and_clean_csv(request)
         
         # Assert

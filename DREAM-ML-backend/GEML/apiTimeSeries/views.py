@@ -40,7 +40,7 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 # Modulos locales
 # ─────────────────────────────────────────────────────────────────────────────
-from api.paths import ExperimentNotFoundError, ExperimentPathError, resolve_experiment_dir
+from api.paths import try_resolve_experiment_dir
 from .services import (
     PipelineService, 
     PreProcessingService,
@@ -144,14 +144,12 @@ def upload_and_clean_csv(request):
             # Validar experiment_dir
             if not experiment_dir:
                 return JsonResponse({"status": "La ruta del experimento no se proporcionó."}, status=400)
-            try:
-                experiment_dir = resolve_experiment_dir(experiment_dir)
-            except ExperimentNotFoundError as e:
-                logger.warning("Rejected experiment folder: %s", e)
+            resolved, refusal = try_resolve_experiment_dir(experiment_dir)
+            if refusal == "missing":
                 return JsonResponse({"status": f"La ruta '{experiment_dir}' no existe o no es un directorio válido."}, status=400)
-            except ExperimentPathError as e:
-                logger.warning("Rejected experiment folder: %s", e)
+            if refusal:
                 return JsonResponse({"status": "La ruta del experimento no existe o no es un directorio válido."}, status=400)
+            experiment_dir = resolved
 
             # Validar archivo CSV
             if not csv_file.name.endswith('.csv'):
@@ -232,10 +230,8 @@ def generate_eda_report(request):
         if not dataset_type or dataset_type not in ["eda", "train"]:
             return JsonResponse({"success": False, "error": "Parámetro 'dataset_type' inválido o faltante. Use 'eda' o 'train'."}, status=400)
 
-        try:
-            experiment_dir = resolve_experiment_dir(experiment_dir)
-        except ExperimentPathError as e:
-            logger.warning("Rejected experiment folder: %s", e)
+        experiment_dir, refusal = try_resolve_experiment_dir(experiment_dir)
+        if refusal:
             return JsonResponse({"success": False, "error": "La ruta del experimento no es válida o no existe."}, status=400)
 
         if not run_id:
@@ -331,10 +327,8 @@ def encode_csv(request):
             logger.error("Variables de entrada/salida no especificadas.")
             return JsonResponse({"status": "Variables de entrada/salida no especificadas."}, status=400)
 
-        try:
-            experiment_dir = resolve_experiment_dir(experiment_dir)
-        except ExperimentPathError as e:
-            logger.warning("Rejected experiment folder: %s", e)
+        experiment_dir, refusal = try_resolve_experiment_dir(experiment_dir)
+        if refusal:
             return JsonResponse({"status": "La ruta del experimento no es válida o no existe."}, status=400)
 
         # Convertir a listas y limpiar espacios
@@ -415,14 +409,11 @@ def train_model(request):
         
         if not experiment_dir:
             raise FileNotFoundError("Directorio de experimento inválido")
-        try:
-            experiment_dir = resolve_experiment_dir(experiment_dir)
-        except ExperimentNotFoundError as e:
-            logger.warning("Rejected experiment folder: %s", e)
-            raise FileNotFoundError("Directorio de experimento inválido") from e
-        except ExperimentPathError as e:
-            logger.warning("Rejected experiment folder: %s", e)
-            raise ValueError("Directorio de experimento inválido") from e
+        experiment_dir, refusal = try_resolve_experiment_dir(experiment_dir)
+        if refusal == "missing":
+            raise FileNotFoundError("Directorio de experimento inválido")
+        if refusal:
+            raise ValueError("Directorio de experimento inválido")
         data["experiment_dir"] = experiment_dir
 
         # 3. Configuración inicial de MLflow
