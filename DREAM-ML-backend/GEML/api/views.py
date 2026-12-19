@@ -300,7 +300,7 @@ def configure_dvc_remote(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentPathError as e:
-            logger.error("Ruta de experimento rechazada: %s", e)
+            logger.warning("Ruta de experimento rechazada: %s", e)
             return JsonResponse(
                 {
                     "status": "Directorio no encontrado",
@@ -503,7 +503,7 @@ def upload_and_clean_csv(request):
             try:
                 experiment_dir = resolve_experiment_dir(experiment_dir)
             except ExperimentPathError as e:
-                logger.error("Ruta de experimento rechazada: %s", e)
+                logger.warning("Ruta de experimento rechazada: %s", e)
                 return JsonResponse({"status": "La ruta del experimento no existe o no es un directorio válido."}, status=400)
 
             # Validar archivo CSV
@@ -593,7 +593,7 @@ def generar_reporte_eda(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentPathError as e:
-            logger.error("Ruta de experimento rechazada: %s", e)
+            logger.warning("Ruta de experimento rechazada: %s", e)
             return JsonResponse({"success": False, "error": "La ruta del experimento no es válida o no existe."}, status=400)
 
         if not run_id:
@@ -670,7 +670,7 @@ def encode_csv(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentPathError as e:
-            logger.error("Ruta de experimento rechazada: %s", e)
+            logger.warning("Ruta de experimento rechazada: %s", e)
             return JsonResponse({"status": "La ruta del experimento no es válida o no existe."}, status=400)
 
         # Convertir a listas y limpiar espacios
@@ -753,7 +753,7 @@ def start_jupyter(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentPathError as e:
-            logger.error("Ruta de experimento rechazada: %s", e)
+            logger.warning("Ruta de experimento rechazada: %s", e)
             return JsonResponse({"success": False, "error": "La ruta del experimento no es válida o no existe."}, status=400)
 
         # Verificar que la run padre esté activa
@@ -831,10 +831,10 @@ def train_model(request):
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentNotFoundError as e:
-            logger.error("Ruta de experimento rechazada: %s", e)
+            logger.warning("Ruta de experimento rechazada: %s", e)
             raise FileNotFoundError("Directorio de experimento inválido") from e
         except ExperimentPathError as e:
-            logger.error("Ruta de experimento rechazada: %s", e)
+            logger.warning("Ruta de experimento rechazada: %s", e)
             raise ValueError("Directorio de experimento inválido") from e
         data["experiment_dir"] = experiment_dir
 

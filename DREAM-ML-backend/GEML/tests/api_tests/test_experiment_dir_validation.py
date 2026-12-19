@@ -129,7 +129,9 @@ def test_a_folder_outside_the_base_answers_400(client, untouched, outside_dirs, 
 
     assert response.status_code == 400
     # The answer must not echo the requested path back.
-    assert folder not in response.content.decode()
+    body = response.content.decode()
+    assert folder not in body
+    assert json.dumps(folder)[1:-1] not in body  # JSON escapes backslashes on Windows
 
 
 @pytest.mark.parametrize("call, logic", [v for v in VIEWS if v.id != "train-model"])

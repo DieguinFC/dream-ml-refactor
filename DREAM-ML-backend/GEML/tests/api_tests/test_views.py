@@ -540,6 +540,7 @@ class TestUploadAndCleanCsvView:
         response_data = json.loads(response.content)
         assert response_data['status'] == 'La ruta del experimento no se proporcionó.'
 
+    @patch('api.views.resolve_experiment_dir', new=_missing_folder)
     @patch('os.path.isdir')
     def test_invalid_experiment_dir_returns_400(self, mock_isdir):
         """
@@ -838,6 +839,7 @@ class TestGenerarReporteEdaView:
         assert response_data['success'] == False
         assert 'run_id' in response_data['error']
 
+    @patch('api.views.resolve_experiment_dir', new=_missing_folder)
     @patch('os.path.isdir')
     def test_invalid_experiment_dir_returns_400(self, mock_isdir):
         """
