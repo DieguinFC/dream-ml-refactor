@@ -62,7 +62,8 @@ def resolve_replay_source(pipeline_config):
         raise ExperimentPathError("La ruta del archivo raw es inválida")
     normalized = os.path.normpath(raw_rel_path)
     escapes = normalized == ".." or normalized.startswith(("../", "..\\"))
-    if os.path.isabs(normalized) or normalized.startswith(("/", "\\")) or escapes:
+    has_drive = bool(os.path.splitdrive(normalized)[0])  # "C:x" is not absolute on Windows
+    if os.path.isabs(normalized) or normalized.startswith(("/", "\\")) or escapes or has_drive:
         raise ExperimentPathError("La ruta del archivo raw debe ser relativa al experimento")
     return source_dir, raw_rel_path
 
