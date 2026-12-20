@@ -40,6 +40,24 @@ def resolve_experiment_dir(raw_path, allow_base=False) -> str:
     return path
 
 
+class InvalidFileNameError(ValueError):
+    """The name of an uploaded file is not allowed."""
+
+
+def upload_file_name(raw_name) -> str:
+    """Return the file name of an upload, without any folder part.
+
+    The name ends up in arguments of ``dvc`` and ``git``, so a name that is empty, is
+    ``.`` or ``..``, starts with ``-`` or has control characters is refused. Spaces,
+    accents and other printable characters are fine. The error never includes the name.
+    """
+    name = os.path.basename(raw_name) if isinstance(raw_name, str) else ""
+    has_control = any(ord(char) < 32 or ord(char) == 127 for char in name)
+    if not name or name in (".", "..") or name.startswith("-") or has_control:
+        raise InvalidFileNameError("El nombre del archivo no es válido")
+    return name
+
+
 def resolve_replay_source(pipeline_config):
     """Return ``(source_dir, raw_rel_path)`` for the replay of ``pipeline_config``.
 

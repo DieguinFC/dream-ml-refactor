@@ -49,7 +49,7 @@ from ydata_profiling import ProfileReport
 # ─────────────────────────────────────────────────────────────────────────────
 from .data_cleaning import limpiar_datos
 from .data_encoding import codificar_datos
-from .paths import resolve_replay_source
+from .paths import resolve_replay_source, upload_file_name
 from .train import (
     train_logistic_regression_model,
     train_mlp_model,
@@ -276,7 +276,7 @@ def upload_and_clean_csv_logic(
         raise ValueError(f"La ruta de experimento '{experiment_dir}' no es válida.")
 
     # 1. Usar basename para evitar rutas absolutas en csv_file.name
-    filename_only = os.path.basename(csv_file.name)
+    filename_only = upload_file_name(csv_file.name)
     rel_raw_path = os.path.join("raw", filename_only)
     rel_processed_eda_path = os.path.join("processed", f"processed_eda_{filename_only}")
 
@@ -877,7 +877,7 @@ def encode_csv_logic(
         raise ValueError("No se puede usar OHE y LabelEncoder simultáneamente.")
 
     # 2. Decidir carpeta de entrada según si el archivo ya está "processed_" o no
-    filename_only = os.path.basename(csv_file.name)
+    filename_only = upload_file_name(csv_file.name)
     if filename_only.startswith("processed_"):
         # Si el archivo ya es "processed_XYZ.csv", lo ponemos en 'processed/'
         rel_raw_file_path = os.path.join("processed", filename_only)
