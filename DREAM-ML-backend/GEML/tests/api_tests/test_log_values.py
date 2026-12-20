@@ -15,6 +15,7 @@ from api.log_utils import log_value
 from api.paths import ExperimentPathError, resolve_experiment_dir
 from api.train import load_and_validate_data
 from api import train as api_train
+from apiTimeSeries import train as ts_train
 from apiTimeSeries import views as ts_views
 
 
@@ -28,6 +29,7 @@ from apiTimeSeries import views as ts_views
         ("a\r\nb", "ab"),
         ("a\rb\n", "ab"),
         ("\n\n", ""),
+        ("a\x0bb\x0cc\x85d\u2028e\u2029f\x1bg", "abcdefg"),
         (None, "None"),
         (7, "7"),
         (["a", "b"], "['a', 'b']"),
@@ -118,3 +120,14 @@ def test_a_column_name_with_a_line_break_is_logged_on_one_line(tmp_path, monkeyp
     load_and_validate_data(str(path), ["x\ny"], "target")
 
     assert messages == ["Columna xy contiene valores nulos"]
+
+
+@pytest.mark.unit
+def test_a_time_series_target_name_with_a_line_break_is_logged_on_one_line(tmp_path, monkeypatch):
+    path = tmp_path / "series.csv"
+    pd.DataFrame({"date": ["2024-01-01", "2024-01-02"], "y\nz": [1.0, None]}).to_csv(path, index=False)
+    messages = record(monkeypatch, ts_train.logger, "warning")
+
+    ts_train.load_and_validate_ts_data(str(path), "date", "y\nz")
+
+    assert messages == ["La serie objetivo yz contiene valores nulos"]

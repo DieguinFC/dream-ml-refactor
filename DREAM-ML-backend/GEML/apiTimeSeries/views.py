@@ -342,7 +342,7 @@ def encode_csv(request):
         logger.debug(f"Apply Label Encoder: {apply_target_label}")
         logger.debug(f"Lag Periods: {lag_periods}")
         logger.debug(f"Lag NaN Handling: {lag_nan_handling}")
-        logger.debug(f"Date Column: {date_column}")
+        logger.debug(f"Date Column: {log_value(date_column)}")
 
         # Verificar que el run_id esté activo
         if not mlflow.get_run(run_id):

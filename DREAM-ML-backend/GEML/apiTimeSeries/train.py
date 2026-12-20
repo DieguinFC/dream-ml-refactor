@@ -97,6 +97,8 @@ import optuna
 from optuna.samplers import TPESampler
 from optuna import Trial
 
+from api.log_utils import log_value
+
 # ======================
 # CONFIGURACIÓN GLOBAL
 # ======================
@@ -358,7 +360,7 @@ def load_and_validate_ts_data(dataset_path: str, date_col_name: str, target_vari
     
     # Verificar valores nulos en la serie objetivo
     if df[target_variable].isnull().any():
-        logger.warning(f"La serie objetivo {target_variable} contiene valores nulos")
+        logger.warning(f"La serie objetivo {log_value(target_variable)} contiene valores nulos")
     
     # Establecer fecha como índice
     df.set_index(date_col_name, inplace=True)

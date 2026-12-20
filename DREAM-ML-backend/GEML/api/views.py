@@ -772,7 +772,7 @@ def start_jupyter(request):
         try:
             mlflow.get_run(run_id)
         except mlflow.exceptions.RestException as e:
-            logger.error(f"Run padre no encontrada o no activa: {run_id}", exc_info=True)
+            logger.error(f"Run padre no encontrada o no activa: {log_value(run_id)}", exc_info=True)
             return JsonResponse({"success": False, "error": f"Run padre no encontrada o no activa: {run_id}"}, status=400)
         except mlflow.exceptions.MlflowException as e:
             logger.error(f"Error al obtener run padre: {e}", exc_info=True)
