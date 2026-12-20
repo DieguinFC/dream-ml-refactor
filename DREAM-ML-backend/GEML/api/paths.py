@@ -18,15 +18,20 @@ class ExperimentNotFoundError(ExperimentPathError):
     """The folder is inside EXPERIMENTS_DIR but does not exist."""
 
 
+def _has_control(text) -> bool:
+    return any(unicodedata.category(char) == "Cc" for char in text)
+
+
 def resolve_experiment_dir(raw_path, allow_base=False) -> str:
     """Return the real path of ``raw_path`` if it is an existing folder inside
     EXPERIMENTS_DIR.
 
     Symlinks and ``..`` are resolved before the check. Pass ``allow_base`` to
     also accept EXPERIMENTS_DIR itself. The error messages never include the
-    requested path, so they are safe to log.
+    requested path, so they are safe to log. A path with control characters, such as a
+    line break, is refused.
     """
-    if not isinstance(raw_path, str) or not raw_path or "\0" in raw_path:
+    if not isinstance(raw_path, str) or not raw_path or _has_control(raw_path):
         raise ExperimentPathError("Ruta de experimento vacía o inválida")
 
     base = os.path.realpath(settings.EXPERIMENTS_DIR)
@@ -39,7 +44,8 @@ def resolve_experiment_dir(raw_path, allow_base=False) -> str:
     # Checked after the containment test, so nothing reveals what exists outside.
     if not os.path.isdir(path):
         raise ExperimentNotFoundError("La carpeta del experimento no existe")
-    return path
+    # Already refused above if it had a line break; this marks the value as safe to log.
+    return path.replace("\r", "").replace("\n", "")
 
 
 class InvalidFileNameError(ValueError):
@@ -55,10 +61,10 @@ def upload_file_name(raw_name) -> str:
     The checks run on the last part of the name, whichever separator it has.
     """
     last = re.split(r"[\\/]", raw_name)[-1] if isinstance(raw_name, str) else ""
-    has_control = any(unicodedata.category(char) == "Cc" for char in last)
-    if not last or last in (".", "..") or last.startswith("-") or has_control:
+    if not last or last in (".", "..") or last.startswith("-") or _has_control(last):
         raise InvalidFileNameError("El nombre del archivo no es válido")
-    return os.path.basename(raw_name)
+    # Line breaks were refused above; removing them again marks the value as safe to log.
+    return os.path.basename(raw_name).replace("\r", "").replace("\n", "")
 
 
 def resolve_replay_source(pipeline_config):

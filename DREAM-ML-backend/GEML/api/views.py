@@ -42,6 +42,7 @@ from django.views.decorators.http import require_safe
 # Modulos locales
 # ─────────────────────────────────────────────────────────────────────────────
 
+from .log_utils import log_value
 from .services import create_experiment_logic
 from .paths import (
     ExperimentNotFoundError,
@@ -695,7 +696,7 @@ def encode_csv(request):
 
         # Verificar que el run_id esté activo
         if not mlflow.get_run(run_id):
-            logger.error(f"Run padre no encontrado o no activo: {run_id}")
+            logger.error(f"Run padre no encontrado o no activo: {log_value(run_id)}")
             return JsonResponse({"status": f"Run padre no encontrado o no activo: {run_id}"}, status=400)
 
         # Llamar a la lógica interna de codificación

@@ -44,6 +44,8 @@ import optuna
 from optuna.samplers import TPESampler
 from optuna import Trial
 
+from .log_utils import log_value
+
 # ======================
 # CONFIGURACIÓN GLOBAL
 # ======================
@@ -104,7 +106,7 @@ def load_and_validate_data(dataset_path, input_features, target_variable):
     # Verificar valores nulos
     for col in input_features + [target_variable]:
         if df[col].isnull().any():
-            logger.warning(f"Columna {col} contiene valores nulos")
+            logger.warning(f"Columna {log_value(col)} contiene valores nulos")
             
     return df
 
