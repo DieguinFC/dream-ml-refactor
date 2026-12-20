@@ -2,6 +2,8 @@
 
 import logging
 import os
+import re
+import unicodedata
 
 from django.conf import settings
 
@@ -38,6 +40,25 @@ def resolve_experiment_dir(raw_path, allow_base=False) -> str:
     if not os.path.isdir(path):
         raise ExperimentNotFoundError("La carpeta del experimento no existe")
     return path
+
+
+class InvalidFileNameError(ValueError):
+    """The name of an uploaded file is not allowed."""
+
+
+def upload_file_name(raw_name) -> str:
+    """Return the file name of an upload, without any folder part.
+
+    The name ends up in arguments of ``dvc`` and ``git``, so a name that is empty, is
+    ``.`` or ``..``, starts with ``-`` or has control characters is refused. Spaces,
+    accents and other printable characters are fine. The error never includes the name.
+    The checks run on the last part of the name, whichever separator it has.
+    """
+    last = re.split(r"[\\/]", raw_name)[-1] if isinstance(raw_name, str) else ""
+    has_control = any(unicodedata.category(char) == "Cc" for char in last)
+    if not last or last in (".", "..") or last.startswith("-") or has_control:
+        raise InvalidFileNameError("El nombre del archivo no es válido")
+    return os.path.basename(raw_name)
 
 
 def resolve_replay_source(pipeline_config):

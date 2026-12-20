@@ -55,7 +55,7 @@ from api.utils import (
     generate_experiment_summary_pdf,
     init_dvc_logic,
     send_progress_update)
-from api.paths import resolve_replay_source
+from api.paths import resolve_replay_source, upload_file_name
 from api.services import(
     create_experiment_logic
 )
@@ -159,7 +159,7 @@ class PreProcessingService():
             raise ValueError(f"La ruta de experimento '{experiment_dir}' no es válida.")
 
         # 1. Usar basename para evitar rutas absolutas en csv_file.name
-        filename_only = os.path.basename(csv_file.name)
+        filename_only = upload_file_name(csv_file.name)
         rel_raw_path = os.path.join("raw", filename_only)
         rel_processed_eda_path = os.path.join("processed", f"processed_eda_{filename_only}")
 
@@ -707,7 +707,7 @@ class DataEncodingService():
             raise ValueError("No se puede usar OHE y LabelEncoder simultáneamente.")
 
         # 2. Decidir carpeta de entrada según si el archivo ya está "processed_" o no
-        filename_only = os.path.basename(csv_file.name)
+        filename_only = upload_file_name(csv_file.name)
         if filename_only.startswith("processed_"):
             # Si el archivo ya es "processed_XYZ.csv", lo ponemos en 'processed/'
             rel_raw_file_path = os.path.join("processed", filename_only)
