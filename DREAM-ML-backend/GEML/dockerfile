@@ -125,6 +125,11 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# MLflow listens on 127.0.0.1 unless told otherwise. Inside the container it must listen
+# on every interface for the published port to work; publish that port on 127.0.0.1 only
+# (-p 127.0.0.1:5000:5000).
+ENV MLFLOW_HOST=0.0.0.0
+
 # Health check for container orchestration
 # Requests /api/ts/, which answers 200 to GET ("/" has no route and returns 404).
 # The request is sent with Host: localhost, so DJANGO_ALLOWED_HOSTS must include it

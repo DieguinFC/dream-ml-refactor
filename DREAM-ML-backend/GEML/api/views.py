@@ -762,6 +762,10 @@ def start_jupyter(request):
             logger.error("Parámetro 'run_id' faltante o inválido.")
             return JsonResponse({"success": False, "error": "Parámetro 'run_id' faltante o inválido."}, status=400)
 
+        if isinstance(port, bool) or not isinstance(port, int) or not 1024 <= port <= 65535:
+            logger.error("Parámetro 'port' inválido.")
+            return JsonResponse({"success": False, "error": "El puerto debe ser un entero entre 1024 y 65535."}, status=400)
+
         try:
             experiment_dir = resolve_experiment_dir(experiment_dir)
         except ExperimentPathError as e:
