@@ -9,7 +9,7 @@ import pytest
 from django.conf import settings
 from django.http import JsonResponse
 
-from GEML.origin_check import OriginCheckMiddleware
+from api.origin_check import OriginCheckMiddleware
 
 FRONTEND = "http://localhost:5173"
 FOREIGN = "http://evil.example"
@@ -34,7 +34,7 @@ def test_the_middleware_is_enabled_right_after_cors():
     middleware = settings.MIDDLEWARE
     position = middleware.index("corsheaders.middleware.CorsMiddleware")
 
-    assert middleware[position + 1] == "GEML.origin_check.OriginCheckMiddleware"
+    assert middleware[position + 1] == "api.origin_check.OriginCheckMiddleware"
 
 
 @pytest.mark.django_db
