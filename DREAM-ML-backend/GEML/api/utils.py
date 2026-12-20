@@ -293,7 +293,7 @@ def start_mlflow_logic(base_dir: str) -> dict:
         - Backend store: {base_dir}/shared_mlflow.db (SQLite)
         - Artifact store: {base_dir}/artifacts/
         - Logs: {base_dir}/mlflow_logs/
-        - Host: 0.0.0.0
+        - Host: 127.0.0.1, or the value of MLFLOW_HOST (the container sets 0.0.0.0)
         - Puerto: 5000
 
     Parámetros:
@@ -340,7 +340,7 @@ def start_mlflow_logic(base_dir: str) -> dict:
         "mlflow", "server",
         "--backend-store-uri", f"sqlite:///{shared_db_path}",
         "--default-artifact-root", artifact_store,
-        "--host", "0.0.0.0",
+        "--host", os.environ.get("MLFLOW_HOST", "127.0.0.1"),
         "--port", "5000"
     ]
 
@@ -512,8 +512,8 @@ def start_jupyter_logic(experiment_dir: str, run_id: str, port: int = 8888) -> d
             "python", "-m", "notebook",
             "--no-browser",
             f"--notebook-dir={experiment_dir}",
+            "--ip=127.0.0.1",
             "--NotebookApp.token=",
-            "--NotebookApp.disable_check_xsrf=True",
             f"--port={port}",
         ]
 

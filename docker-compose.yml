@@ -12,6 +12,9 @@ services:
       - .env
     environment:
       - DEBUG=0
+      # MLflow must listen on every interface inside the container for the published
+      # port to work; the port is only published on 127.0.0.1 above.
+      - MLFLOW_HOST=0.0.0.0
     volumes:
       # Bind mount for experiments - allows direct file access from host
       - ./experimentos:/app/experimentos
