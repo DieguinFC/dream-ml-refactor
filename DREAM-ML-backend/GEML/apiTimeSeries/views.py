@@ -40,6 +40,7 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 # Modulos locales
 # ─────────────────────────────────────────────────────────────────────────────
+from api.log_utils import log_value
 from api.paths import try_resolve_experiment_dir
 from .services import (
     PipelineService, 
@@ -318,7 +319,7 @@ def encode_csv(request):
         # Validate lag_nan_handling parameter
         valid_nan_handling = ['drop', 'forward_fill', 'leave_as_is']
         if lag_nan_handling not in valid_nan_handling:
-            logger.error(f"Invalid lag_nan_handling: {lag_nan_handling}")
+            logger.error(f"Invalid lag_nan_handling: {log_value(lag_nan_handling)}")
             return JsonResponse({
                 "status": f"Invalid lag_nan_handling. Use one of: {', '.join(valid_nan_handling)}"
             }, status=400)
@@ -341,11 +342,11 @@ def encode_csv(request):
         logger.debug(f"Apply Label Encoder: {apply_target_label}")
         logger.debug(f"Lag Periods: {lag_periods}")
         logger.debug(f"Lag NaN Handling: {lag_nan_handling}")
-        logger.debug(f"Date Column: {date_column}")
+        logger.debug(f"Date Column: {log_value(date_column)}")
 
         # Verificar que el run_id esté activo
         if not mlflow.get_run(run_id):
-            logger.error(f"Run padre no encontrado o no activo: {run_id}")
+            logger.error(f"Run padre no encontrado o no activo: {log_value(run_id)}")
             return JsonResponse({"status": f"Run padre no encontrado o no activo: {run_id}"}, status=400)
 
         # Llamar a la lógica interna de codificación
