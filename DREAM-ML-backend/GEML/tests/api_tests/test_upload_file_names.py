@@ -10,6 +10,7 @@ Spaces and accents stay valid. Folder parts of the name are still dropped, as be
 from types import SimpleNamespace
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from api import services
 from api.paths import InvalidFileNameError, upload_file_name
@@ -45,6 +46,10 @@ BAD_NAMES = [
         ("año 2026 ñandú.csv", "año 2026 ñandú.csv"),
         ("data-2026.csv", "data-2026.csv"),
         ("a-b_c (1).csv", "a-b_c (1).csv"),
+        ("ñandú, café & té.csv", "ñandú, café & té.csv"),
+        ("日本語のデータ.csv", "日本語のデータ.csv"),
+        ("x" * 200 + ".csv", "x" * 200 + ".csv"),
+        ("dir/sub dir/ventas 2026.csv", "ventas 2026.csv"),
         ("..data.csv", "..data.csv"),
         ("folder/data.csv", "data.csv"),
         ("/tmp/x/../../etc/passwd.csv", "passwd.csv"),
@@ -101,3 +106,19 @@ def test_a_refused_name_stops_before_any_folder_or_command(call, name, tmp_path,
         call(fake_upload(name), str(tmp_path))
 
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url", ["/api/upload-and-clean-csv/", "/api/ts/upload-and-clean-csv/"])
+def test_the_upload_views_answer_400_for_a_refused_name(client, settings, tmp_path, url):
+    base = tmp_path / "experimentos"
+    folder = base / "Exp_1"
+    folder.mkdir(parents=True)
+    settings.EXPERIMENTS_DIR = str(base)
+    upload = SimpleUploadedFile("-rf.csv", b"a,b\n1,2\n", content_type="text/csv")
+
+    response = client.post(url, {"file": upload, "experiment_dir": str(folder)})
+
+    assert response.status_code == 400
+    assert response.json() == {"status": "Valor inválido: El nombre del archivo no es válido"}
+    assert list(folder.iterdir()) == []  # no raw/ or processed/ folder was created

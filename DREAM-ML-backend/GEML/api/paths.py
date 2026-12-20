@@ -2,6 +2,7 @@
 
 import logging
 import os
+import re
 import unicodedata
 
 from django.conf import settings
@@ -51,12 +52,13 @@ def upload_file_name(raw_name) -> str:
     The name ends up in arguments of ``dvc`` and ``git``, so a name that is empty, is
     ``.`` or ``..``, starts with ``-`` or has control characters is refused. Spaces,
     accents and other printable characters are fine. The error never includes the name.
+    The checks run on the last part of the name, whichever separator it has.
     """
-    name = os.path.basename(raw_name) if isinstance(raw_name, str) else ""
-    has_control = any(unicodedata.category(char) == "Cc" for char in name)
-    if not name or name in (".", "..") or name.startswith("-") or has_control:
+    last = re.split(r"[\\/]", raw_name)[-1] if isinstance(raw_name, str) else ""
+    has_control = any(unicodedata.category(char) == "Cc" for char in last)
+    if not last or last in (".", "..") or last.startswith("-") or has_control:
         raise InvalidFileNameError("El nombre del archivo no es válido")
-    return name
+    return os.path.basename(raw_name)
 
 
 def resolve_replay_source(pipeline_config):
