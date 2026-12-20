@@ -29,6 +29,7 @@ BAD_NAMES = [
     "a\tb.csv",
     "a\x00b.csv",
     "a\x7fb.csv",
+    "a\x85b.csv",
     "dir/-rf.csv",
     "dir/..",
     None,
@@ -59,8 +60,7 @@ def test_an_unsafe_name_is_refused_without_repeating_it(name):
         upload_file_name(name)
 
     assert isinstance(error.value, ValueError)  # the views turn ValueError into 400
-    if isinstance(name, str) and len(name) > 2:
-        assert name not in str(error.value)
+    assert str(error.value) == "El nombre del archivo no es válido"  # never the name itself
 
 
 def fake_upload(name):

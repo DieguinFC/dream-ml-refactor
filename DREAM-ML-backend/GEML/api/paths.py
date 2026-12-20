@@ -2,6 +2,7 @@
 
 import logging
 import os
+import unicodedata
 
 from django.conf import settings
 
@@ -52,7 +53,7 @@ def upload_file_name(raw_name) -> str:
     accents and other printable characters are fine. The error never includes the name.
     """
     name = os.path.basename(raw_name) if isinstance(raw_name, str) else ""
-    has_control = any(ord(char) < 32 or ord(char) == 127 for char in name)
+    has_control = any(unicodedata.category(char) == "Cc" for char in name)
     if not name or name in (".", "..") or name.startswith("-") or has_control:
         raise InvalidFileNameError("El nombre del archivo no es válido")
     return name
