@@ -125,7 +125,7 @@ def test_a_column_name_with_a_line_break_is_logged_on_one_line(tmp_path, monkeyp
 @pytest.mark.unit
 def test_a_time_series_target_name_with_a_line_break_is_logged_on_one_line(tmp_path, monkeypatch):
     path = tmp_path / "series.csv"
-    pd.DataFrame({"date": ["2024-01-01", "2024-01-02"], "y\nz": [1.0, None]}).to_csv(path, index=False)
+    pd.DataFrame({"date": ["2024-01-01", "2024-01-02", "2024-01-03"], "y\nz": [1.0, None, 3.0]}).to_csv(path, index=False)
     messages = record(monkeypatch, ts_train.logger, "warning")
 
     ts_train.load_and_validate_ts_data(str(path), "date", "y\nz")
