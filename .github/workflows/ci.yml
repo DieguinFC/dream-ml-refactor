@@ -20,10 +20,10 @@ env:
   NODE_VERSION: "20"
   BACKEND_DIR: DREAM-ML-backend/GEML
   FRONTEND_DIR: DREAM-ML-frontend/frontend
-  # Global backend coverage ratchet: end of Phase 0 (50.28 % on 2026-12-07, CI run
-  # 47741950928, Docs/baseline/phase-0) rounded down; the baseline was 47.59 %.
-  # Raised at the end of each phase, never lowered.
-  COVERAGE_FLOOR: "50"
+  # Global backend coverage ratchet: end of Phase 1 (67.70 % on 2026-12-20, CI run
+  # 50660723750, Docs/baseline/phase-1) rounded down; it was 50.28 % at the end of
+  # Phase 0 and 47.59 % at the baseline. Raised at the end of each phase, never lowered.
+  COVERAGE_FLOOR: "67"
   # Coverage required on backend lines changed by a PR.
   DIFF_COVERAGE: "95"
 
