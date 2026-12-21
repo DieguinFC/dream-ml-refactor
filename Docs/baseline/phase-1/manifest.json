@@ -1,0 +1,125 @@
+{
+  "name": "phase-1",
+  "purpose": "Frozen state of DREAM ML at the end of Phase 1 (task 1.16), compared with the end of Phase 0 and with the pre-refactor baseline.",
+  "issue": "#141",
+  "git": {
+    "repository": "DieguinFC/dream-ml-refactor",
+    "commit": "7cf829d0fbec53d3bed4c6c08dfc2d4ab7bba2db",
+    "commit_date": "2026-12-20T15:05:05-03:00",
+    "branch_measured": "develop",
+    "tag": "v0.2.0 (issue #143, created after this snapshot)",
+    "phase_0_commit": "9b7dab00f2f262e16364457e6be92ef19c7e3ded",
+    "baseline_commit": "e02c0bbf34b5a8b34b2949facc7157f535667783",
+    "note": "Frozen on 7cf829d (PR #164) by decision of the author, before the manual verification of #140. Code changes merged after it are not in these numbers."
+  },
+  "ci": {
+    "workflow": "CI (.github/workflows/ci.yml), push to develop",
+    "run_id": 50660723750,
+    "run_url": "https://github.com/DieguinFC/dream-ml-refactor/actions/runs/50660723750",
+    "head_sha": "7cf829d0fbec53d3bed4c6c08dfc2d4ab7bba2db",
+    "conclusion": "success",
+    "artifact": "backend-reports",
+    "coverage_scope": "--source=api,apiTimeSeries",
+    "backend_tests": "1079 tests, 0 failures, 0 errors, 42 skipped (ci-run/test-results.xml)",
+    "backend_coverage_percent": 67.70,
+    "backend_coverage_note": "Same scope as the baseline's 47.59 % and Phase 0's 50.28 % (ci-run/coverage-report.txt). This is the measured value for the coverage floor of #142."
+  },
+  "dependency_audits": {
+    "run_on": "2026-12-21",
+    "inputs_unchanged_since_phase_0": "git diff 9b7dab0..7cf829d shows no change in requirements-base.txt, package.json or package-lock.json, so every difference below comes from the advisory databases.",
+    "pip_audit": {
+      "version": "latest pip-audit installed on 2026-12-21",
+      "input": "DREAM-ML-backend/GEML/requirements-base.txt",
+      "flags": "--no-deps --disable-pip",
+      "result": "175 known vulnerabilities in 7 packages: mlflow 81, transformers 45, torch 29, django 15, setuptools 3, accelerate 1, svglib 1"
+    },
+    "npm_audit": {
+      "input": "DREAM-ML-frontend/frontend/package-lock.json",
+      "result": "10 vulnerabilities: 3 critical, 0 high, 7 moderate, 0 low",
+      "note": "npm audit --json was redirected by PowerShell as UTF-16 and re-encoded to UTF-8 with LF line endings; the content is unchanged."
+    }
+  },
+  "sonar": {
+    "host": "https://sonarcloud.io",
+    "organization": "dieguinfc",
+    "project_key": "DieguinFC_dream-ml-refactor",
+    "branch": "develop",
+    "project_version_of_analysis": "phase-0",
+    "project_version_note": "This PR sets sonar.projectVersion=phase-1. Docs/ is outside sonar.sources, so the analysis of its merge commit has the same code and starts version phase-1, the new code period of Phase 2.",
+    "analysis": {
+      "key": "b554dc54-35fb-4499-9ac7-f00dd1e9ea5d",
+      "date": "2026-12-20T18:34:46+0000",
+      "revision": "7cf829d0fbec53d3bed4c6c08dfc2d4ab7bba2db"
+    },
+    "quality_profiles": {
+      "python": {"name": "Sonar way core", "active_rules": 314, "rules_updated_at": "2026-12-07T11:20:56+0000"},
+      "javascript": {"name": "Sonar way core", "active_rules": 257, "rules_updated_at": "2026-12-04T09:36:09+0000"},
+      "docker": {"name": "Sonar way core", "active_rules": 37, "rules_updated_at": "2026-10-29T15:56:47+0000"},
+      "note": "The Python profile gained 3 rules (311 to 314) on 2026-12-07, after the Phase 0 analysis. The analysis above ran under it and reports no open issue.",
+      "source_of_truth": "sonar-quality-config.json"
+    },
+    "quality_gate": {
+      "name": "Sonar way",
+      "status": "OK",
+      "new_code_period": "previous_version (since the first analysis of version phase-0)",
+      "conditions": "new_coverage 99.4 % (minimum 80), new_duplicated_lines_density 0.2 % (maximum 3), ratings A, hotspots reviewed 100 %",
+      "source_of_truth": "sonar-quality-config.json"
+    },
+    "issue_resolutions": {
+      "vulnerabilities_at_end_of_phase_0": 197,
+      "fixed_in_phase_1": 157,
+      "accepted_with_reason": 34,
+      "false_positive": 6,
+      "open": 0,
+      "note": "sonar-issues.json lists 170 FIXED vulnerabilities in total: 13 from Phase 0 and 157 from Phase 1. The 40 resolved with a reason are marked in SonarCloud with their comment and recorded in issue #139."
+    },
+    "headline_metrics": {
+      "ncloc": 23674,
+      "functions": 924,
+      "complexity": 3297,
+      "cognitive_complexity": 3405,
+      "vulnerabilities": 0,
+      "code_smells": 0,
+      "bugs": 0,
+      "security_hotspots": 0,
+      "coverage_percent": 53.7,
+      "duplicated_lines_density_percent": 22.0,
+      "sqale_index_minutes": 0,
+      "reliability_rating": "A",
+      "security_rating": "A",
+      "sqale_rating": "A"
+    },
+    "phase_0_headline_metrics": {
+      "ncloc": 23525,
+      "functions": 915,
+      "complexity": 3261,
+      "cognitive_complexity": 3374,
+      "vulnerabilities": 197,
+      "code_smells": 0,
+      "bugs": 0,
+      "security_hotspots": 0,
+      "coverage_percent": 40.4,
+      "duplicated_lines_density_percent": 22.6,
+      "sqale_index_minutes": 0,
+      "reliability_rating": "A",
+      "security_rating": "E",
+      "sqale_rating": "A"
+    }
+  },
+  "files": {
+    "README.md": "Before and after table and explanation",
+    "export_sonar_history.py": "Script that produced sonar-measures-history.json",
+    "sonar-analyses.json": "Analyses of develop, with dates and revisions",
+    "sonar-measures.json": "All non-hidden project-level metrics",
+    "sonar-measures-by-file.json": "Per-file size, complexity, duplication, coverage and issue metrics",
+    "sonar-measures-history.json": "Headline metrics of every develop analysis",
+    "sonar-issues.json": "Every issue with rule, severity, location and status, including FIXED ones",
+    "sonar-hotspots.json": "Security hotspots",
+    "sonar-quality-config.json": "Quality gate status and definition, and quality profiles",
+    "pip-audit.json": "Known vulnerabilities in DREAM-ML-backend/GEML/requirements-base.txt",
+    "npm-audit.json": "Known vulnerabilities in DREAM-ML-frontend/frontend/package-lock.json",
+    "ci-run/": "Coverage and test results downloaded from CI run 50660723750"
+  },
+  "exported_by": "DieguinFC",
+  "exported_at": "2026-12-21T05:05:41+00:00"
+}

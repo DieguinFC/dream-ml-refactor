@@ -1,0 +1,757 @@
+{
+  "authenticated": true,
+  "branch": "develop",
+  "exported_at": "2026-12-21T05:05:37+00:00",
+  "host": "https://sonarcloud.io",
+  "measures": [
+    {
+      "bestValue": false,
+      "metric": "accepted_issues",
+      "value": "34"
+    },
+    {
+      "metric": "alert_status",
+      "value": "OK"
+    },
+    {
+      "bestValue": false,
+      "metric": "architecture_coverage",
+      "value": "0.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "architecture_deviation_density",
+      "value": "0.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "architecture_issues",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "architecture_oversize_density",
+      "value": "0.0"
+    },
+    {
+      "bestValue": false,
+      "metric": "architecture_split_density",
+      "value": "83.3"
+    },
+    {
+      "bestValue": true,
+      "metric": "architecture_strong_tangle_density",
+      "value": "0.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "architecture_weak_tangle_density",
+      "value": "0.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "blocker_violations",
+      "value": "0"
+    },
+    {
+      "bestValue": false,
+      "metric": "branch_coverage",
+      "value": "77.4"
+    },
+    {
+      "bestValue": true,
+      "metric": "bugs",
+      "value": "0"
+    },
+    {
+      "metric": "classes",
+      "value": "20"
+    },
+    {
+      "bestValue": true,
+      "metric": "code_smells",
+      "value": "0"
+    },
+    {
+      "bestValue": false,
+      "metric": "cognitive_complexity",
+      "value": "3405"
+    },
+    {
+      "metric": "comment_lines",
+      "value": "4470"
+    },
+    {
+      "bestValue": false,
+      "metric": "comment_lines_density",
+      "value": "15.9"
+    },
+    {
+      "metric": "complexity",
+      "value": "3297"
+    },
+    {
+      "metric": "conditions_to_cover",
+      "value": "115"
+    },
+    {
+      "bestValue": true,
+      "metric": "confirmed_issues",
+      "value": "0"
+    },
+    {
+      "bestValue": false,
+      "metric": "coverage",
+      "value": "53.7"
+    },
+    {
+      "bestValue": true,
+      "metric": "critical_violations",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "deferred_issues",
+      "value": "0"
+    },
+    {
+      "bestValue": false,
+      "metric": "duplicated_blocks",
+      "value": "231"
+    },
+    {
+      "bestValue": false,
+      "metric": "duplicated_files",
+      "value": "23"
+    },
+    {
+      "bestValue": false,
+      "metric": "duplicated_lines",
+      "value": "6916"
+    },
+    {
+      "bestValue": false,
+      "metric": "duplicated_lines_density",
+      "value": "22.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "effort_to_reach_maintainability_rating_a",
+      "value": "0"
+    },
+    {
+      "bestValue": false,
+      "metric": "false_positive_issues",
+      "value": "6"
+    },
+    {
+      "metric": "files",
+      "value": "67"
+    },
+    {
+      "metric": "functions",
+      "value": "924"
+    },
+    {
+      "bestValue": true,
+      "metric": "info_violations",
+      "value": "0"
+    },
+    {
+      "bestValue": false,
+      "metric": "line_coverage",
+      "value": "53.4"
+    },
+    {
+      "metric": "lines",
+      "value": "31476"
+    },
+    {
+      "metric": "lines_to_cover",
+      "value": "8704"
+    },
+    {
+      "bestValue": true,
+      "metric": "maintainability_issue_severity",
+      "value": "0"
+    },
+    {
+      "metric": "maintainability_issues",
+      "value": "{\"total\":0,\"HIGH\":0,\"MEDIUM\":0,\"LOW\":0,\"INFO\":0,\"BLOCKER\":0}"
+    },
+    {
+      "bestValue": true,
+      "metric": "major_violations",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "minor_violations",
+      "value": "0"
+    },
+    {
+      "metric": "ncloc",
+      "value": "23674"
+    },
+    {
+      "metric": "ncloc_language_distribution",
+      "value": "css=97;docker=29;js=13423;py=10125"
+    },
+    {
+      "metric": "new_accepted_issues",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_blocker_violations",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_bugs",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_bugs_severity",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_code_smells",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_code_smells_severity",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_conditions_to_cover",
+      "periods": [
+        {
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_coverage",
+      "periods": [
+        {
+          "bestValue": false,
+          "index": 1,
+          "value": "99.44134078212291"
+        }
+      ]
+    },
+    {
+      "metric": "new_critical_violations",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_deferred_issues",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_duplicated_blocks",
+      "periods": [
+        {
+          "bestValue": false,
+          "index": 1,
+          "value": "6"
+        }
+      ]
+    },
+    {
+      "metric": "new_duplicated_lines",
+      "periods": [
+        {
+          "bestValue": false,
+          "index": 1,
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "periods": [
+        {
+          "bestValue": false,
+          "index": 1,
+          "value": "0.22117777163395078"
+        }
+      ]
+    },
+    {
+      "metric": "new_info_violations",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_line_coverage",
+      "periods": [
+        {
+          "bestValue": false,
+          "index": 1,
+          "value": "99.44134078212291"
+        }
+      ]
+    },
+    {
+      "metric": "new_lines",
+      "periods": [
+        {
+          "index": 1,
+          "value": "3617"
+        }
+      ]
+    },
+    {
+      "metric": "new_lines_to_cover",
+      "periods": [
+        {
+          "index": 1,
+          "value": "179"
+        }
+      ]
+    },
+    {
+      "metric": "new_maintainability_issue_severity",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_maintainability_rating",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "1.0"
+        }
+      ]
+    },
+    {
+      "metric": "new_major_violations",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_minor_violations",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_ncloc",
+      "periods": [
+        {
+          "index": 1,
+          "value": "197"
+        }
+      ]
+    },
+    {
+      "metric": "new_reliability_issue_severity",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_reliability_rating",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "1.0"
+        }
+      ]
+    },
+    {
+      "metric": "new_reliability_remediation_effort",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_security_hotspots",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_security_hotspots_reviewed",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "100.0"
+        }
+      ]
+    },
+    {
+      "metric": "new_security_issue_severity",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_security_rating",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "1.0"
+        }
+      ]
+    },
+    {
+      "metric": "new_security_remediation_effort",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_security_review_rating",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "1.0"
+        }
+      ]
+    },
+    {
+      "metric": "new_software_quality_maintainability_issues",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_software_quality_reliability_issues",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_software_quality_security_issues",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_sqale_debt_ratio",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0.0"
+        }
+      ]
+    },
+    {
+      "metric": "new_technical_debt",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_uncovered_conditions",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_uncovered_lines",
+      "periods": [
+        {
+          "bestValue": false,
+          "index": 1,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "metric": "new_violations",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_vulnerabilities",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "metric": "new_vulnerabilities_severity",
+      "periods": [
+        {
+          "bestValue": true,
+          "index": 1,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "bestValue": true,
+      "metric": "open_issues",
+      "value": "0"
+    },
+    {
+      "metric": "quality_gate_details",
+      "value": "{\"level\":\"OK\",\"conditions\":[{\"metric\":\"new_reliability_rating\",\"op\":\"GT\",\"period\":1,\"error\":\"1\",\"actual\":\"1\",\"level\":\"OK\"},{\"metric\":\"new_security_rating\",\"op\":\"GT\",\"period\":1,\"error\":\"1\",\"actual\":\"1\",\"level\":\"OK\"},{\"metric\":\"new_maintainability_rating\",\"op\":\"GT\",\"period\":1,\"error\":\"1\",\"actual\":\"1\",\"level\":\"OK\"},{\"metric\":\"new_coverage\",\"op\":\"LT\",\"period\":1,\"error\":\"80\",\"actual\":\"99.4\",\"level\":\"OK\"},{\"metric\":\"new_duplicated_lines_density\",\"op\":\"GT\",\"period\":1,\"error\":\"3\",\"actual\":\"0.2\",\"level\":\"OK\"},{\"metric\":\"new_security_hotspots_reviewed\",\"op\":\"LT\",\"period\":1,\"error\":\"100\",\"actual\":\"100.0\",\"level\":\"OK\"}],\"ignoredConditions\":false}"
+    },
+    {
+      "bestValue": true,
+      "metric": "reliability_issue_severity",
+      "value": "0"
+    },
+    {
+      "metric": "reliability_issues",
+      "value": "{\"total\":0,\"HIGH\":0,\"MEDIUM\":0,\"LOW\":0,\"INFO\":0,\"BLOCKER\":0}"
+    },
+    {
+      "bestValue": true,
+      "metric": "reliability_rating",
+      "value": "1.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "reliability_remediation_effort",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "reopened_issues",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "security_hotspots",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "security_hotspots_reviewed",
+      "value": "100.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "security_issue_severity",
+      "value": "0"
+    },
+    {
+      "metric": "security_issues",
+      "value": "{\"total\":0,\"HIGH\":0,\"MEDIUM\":0,\"LOW\":0,\"INFO\":0,\"BLOCKER\":0}"
+    },
+    {
+      "bestValue": true,
+      "metric": "security_rating",
+      "value": "1.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "security_remediation_effort",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "security_review_rating",
+      "value": "1.0"
+    },
+    {
+      "bestValue": false,
+      "metric": "skipped_tests",
+      "value": "42"
+    },
+    {
+      "bestValue": true,
+      "metric": "software_quality_maintainability_issues",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "software_quality_reliability_issues",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "software_quality_security_issues",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "sqale_debt_ratio",
+      "value": "0.0"
+    },
+    {
+      "bestValue": true,
+      "metric": "sqale_index",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "sqale_rating",
+      "value": "1.0"
+    },
+    {
+      "metric": "statements",
+      "value": "8940"
+    },
+    {
+      "bestValue": true,
+      "metric": "test_errors",
+      "value": "0"
+    },
+    {
+      "metric": "test_execution_time",
+      "value": "1471371"
+    },
+    {
+      "bestValue": true,
+      "metric": "test_failures",
+      "value": "0"
+    },
+    {
+      "metric": "tests",
+      "value": "1037"
+    },
+    {
+      "bestValue": false,
+      "metric": "uncovered_conditions",
+      "value": "26"
+    },
+    {
+      "bestValue": false,
+      "metric": "uncovered_lines",
+      "value": "4054"
+    },
+    {
+      "bestValue": true,
+      "metric": "violations",
+      "value": "0"
+    },
+    {
+      "bestValue": true,
+      "metric": "vulnerabilities",
+      "value": "0"
+    },
+    {
+      "bestValue": false,
+      "metric": "wont_fix_issues",
+      "value": "34"
+    }
+  ],
+  "project": "DieguinFC_dream-ml-refactor"
+}
