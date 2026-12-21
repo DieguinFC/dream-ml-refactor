@@ -1,0 +1,181 @@
+{
+  "analyses": [
+    {
+      "date": "2026-12-20T18:34:46+0000",
+      "events": [
+        {
+          "category": "VERSION",
+          "key": "AaKUvNVaJ7EgO8WEx75K",
+          "name": "phase-0"
+        }
+      ],
+      "key": "b554dc54-35fb-4499-9ac7-f00dd1e9ea5d",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "7cf829d0fbec53d3bed4c6c08dfc2d4ab7bba2db"
+    },
+    {
+      "date": "2026-12-20T17:41:20+0000",
+      "events": [],
+      "key": "287badfe-8f45-46eb-b3a2-edb62df1fa86",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "757a1ee12d9f7ce8174d0e0a623c8566096f3f7b"
+    },
+    {
+      "date": "2026-12-20T05:22:48+0000",
+      "events": [],
+      "key": "e3013577-69e2-486d-9d7b-bf7551bf5e24",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "b7625b1394c803d3bcc2a79da765d9fcf467c1fd"
+    },
+    {
+      "date": "2026-12-20T04:08:39+0000",
+      "events": [],
+      "key": "f176e330-e5cd-4438-abd1-a2a9607daf64",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "05491acda17b712f8d26d987b1edd6496dfcc99d"
+    },
+    {
+      "date": "2026-12-19T08:21:36+0000",
+      "events": [],
+      "key": "7f18dd95-7f74-4d8d-b39c-0d1ac7825c5f",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "af20143de235af4cff5d9ad5fc8bab12d479bc92"
+    },
+    {
+      "date": "2026-12-19T07:18:15+0000",
+      "events": [],
+      "key": "76f28189-d8ea-4b9e-986d-0e9011b68a3a",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "0231011094464455f69c5bf741f5e64818e4c347"
+    },
+    {
+      "date": "2026-12-19T06:38:00+0000",
+      "events": [],
+      "key": "bc037bab-ac8f-4ec1-92e4-09ce79d26612",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "02bc988c8ff8adf32778de0d4b789d42d660e4fd"
+    },
+    {
+      "date": "2026-12-19T04:46:49+0000",
+      "events": [],
+      "key": "b92881fa-51c7-4ca5-8972-cf93b066621a",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "6cd9d54dc7bdfdc17232382f4d3d86ae4290b8b9"
+    },
+    {
+      "date": "2026-12-19T01:26:18+0000",
+      "events": [],
+      "key": "463856c1-6eb5-4f75-bf00-ad3413575206",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "8918fdeb0c41694603670f773337c4eed5d523b2"
+    },
+    {
+      "date": "2026-12-18T23:18:30+0000",
+      "events": [],
+      "key": "2d1629b4-771c-4c1d-8591-3ccb4a1b0db8",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "38f51c69dad78e34c51dc3b1d487a90323e7041f"
+    },
+    {
+      "date": "2026-12-18T21:55:31+0000",
+      "events": [],
+      "key": "0d134429-b0b0-4de2-90d5-16733bde44b9",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "1a7dd0570ef59f1c74695bb13d5aec6e2f74497d"
+    },
+    {
+      "date": "2026-12-18T20:54:56+0000",
+      "events": [],
+      "key": "a3e08375-5af9-4092-a7ee-c62ec50fc53a",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "c024661f29c8d9feb66c0accffa90bad5d87e31e"
+    },
+    {
+      "date": "2026-12-18T19:26:04+0000",
+      "events": [],
+      "key": "0ef0ebf4-25ed-4f49-86c6-ae93e6aa9620",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "9f3961107a3cd305e96a331f5478356dffe42cfb"
+    },
+    {
+      "date": "2026-12-18T18:31:43+0000",
+      "events": [],
+      "key": "9777052f-d527-4c3b-b924-b75849de2378",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "e4b720828f5ea8ee6380eb6cf8bcc925663ad60c"
+    },
+    {
+      "date": "2026-12-18T07:30:06+0000",
+      "events": [],
+      "key": "c835dab0-3a29-4f24-a7e2-1ac51491688d",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "481aa32260364b30e9edc50bc1462b7e7c640ac6"
+    },
+    {
+      "date": "2026-12-18T05:52:41+0000",
+      "events": [],
+      "key": "63320cda-1bd3-4b79-88e2-965d7a7fc29c",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "phase-0",
+      "revision": "bf9ce1e9efffb683e248c41148391ec5e9b7a12d"
+    },
+    {
+      "date": "2026-12-07T04:39:37+0000",
+      "events": [
+        {
+          "category": "VERSION",
+          "key": "AaJOzYhP0xQ0NdykY_Nn",
+          "name": "baseline-pre-refactor"
+        }
+      ],
+      "key": "c65f4444-c95a-41a0-85a0-9ff1bd6abfa3",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "baseline-pre-refactor",
+      "revision": "b3f0c2a63a9c8ecfeb7c565d3f2d76386bb97f9c"
+    },
+    {
+      "date": "2026-11-29T22:39:50+0000",
+      "events": [],
+      "key": "03048df0-4913-4f7d-bafc-a15683c0554a",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "baseline-pre-refactor",
+      "revision": "edafb73e9562a43b593c653ffd0ff809a0baf13e"
+    },
+    {
+      "date": "2026-11-22T05:03:53+0000",
+      "events": [],
+      "key": "0bbf2ac1-91d6-4390-8a2a-2d6ae9f2200a",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "baseline-pre-refactor",
+      "revision": "449196c023ff62ee0fcb78725f83e410e75cd4c5"
+    },
+    {
+      "date": "2026-11-16T05:40:48+0000",
+      "events": [],
+      "key": "5119b4a4-a100-43bb-969f-2ef70950394b",
+      "manualNewCodePeriodBaseline": false,
+      "projectVersion": "baseline-pre-refactor",
+      "revision": "a125c7cbd9e4286ae52e3c5a75c1d1feff5b20a8"
+    }
+  ],
+  "authenticated": true,
+  "branch": "develop",
+  "exported_at": "2026-12-21T05:05:35+00:00",
+  "host": "https://sonarcloud.io",
+  "project": "DieguinFC_dream-ml-refactor"
+}
