@@ -290,7 +290,7 @@ const TSEncodeCard = () => {
       }
     } catch (error) {
       console.error("Error al codificar el archivo:", error);
-      setEncodeStatus("❌ Error al procesar el archivo.");
+      setEncodeStatus(`❌ ${error.response?.data?.status || "Error al procesar el archivo."}`);
     } finally {
       setEncodeCardEncodeInProgress(false);
     }
