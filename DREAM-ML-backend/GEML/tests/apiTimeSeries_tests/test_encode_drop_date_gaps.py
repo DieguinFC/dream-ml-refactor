@@ -47,6 +47,13 @@ def test_detects_when_dropping_rows_breaks_the_frequency(df, lags, expected):
     assert dropping_nans_breaks_frequency(df, ["x"], lags) is expected
 
 
+def test_dates_with_different_utc_offsets_are_not_judged():
+    df = series(missing=[5])
+    df["date"] += ["T00:00:00+01:00"] * 4 + ["T00:00:00+02:00"] * 6
+
+    assert dropping_nans_breaks_frequency(df, ["x"], 1) is False
+
+
 def test_uses_the_given_date_column_and_the_rows_in_any_order():
     df = series(missing=[5])[["y", "x", "date"]].iloc[::-1].reset_index(drop=True)
 
@@ -110,6 +117,26 @@ def test_drop_with_a_missing_value_in_the_middle_answers_400_and_can_be_retried(
 
     assert encode(df, "forward_fill").status_code == 200
     assert (experiment / ENCODED).exists()
+
+
+@pytest.mark.requires_mlflow
+@pytest.mark.requires_dvc
+def test_a_corrected_file_with_the_same_name_replaces_the_refused_one(experiment, encode):
+    assert encode(series(missing=[5]), "drop").status_code == 400
+
+    assert encode(series(), "drop").status_code == 200
+    assert len(pd.read_csv(experiment / ENCODED)) == 9
+
+
+@pytest.mark.requires_mlflow
+@pytest.mark.requires_dvc
+def test_a_refusal_keeps_a_file_that_was_already_in_the_experiment(experiment, encode):
+    existing = experiment / "raw" / "series.csv"
+    existing.parent.mkdir(exist_ok=True)
+    existing.write_text(series(missing=[5]).to_csv(index=False))
+
+    assert encode(series(missing=[5]), "drop").status_code == 400
+    assert existing.exists()
 
 
 @pytest.mark.requires_mlflow

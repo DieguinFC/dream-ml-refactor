@@ -78,6 +78,9 @@ def dropping_nans_breaks_frequency(df: pd.DataFrame, input_features: list, lag_p
         dates = pd.to_datetime(df[date_column])
     except (ValueError, TypeError):
         return False
+    # Dates with different UTC offsets come back as plain objects, not as datetimes.
+    if not pd.api.types.is_datetime64_any_dtype(dates):
+        return False
 
     features = [col for col in input_features if not col.endswith("_vacio")]
     kept = handle_lag_nans(create_lag_features(df, features, lag_periods, date_column), "drop")
