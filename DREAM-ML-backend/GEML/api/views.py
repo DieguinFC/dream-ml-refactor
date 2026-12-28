@@ -43,7 +43,7 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 
 from .log_utils import log_value
-from .run_lock import one_mlflow_step_at_a_time
+from .run_lock import run_training
 from .services import create_experiment_logic
 from .paths import (
     ExperimentNotFoundError,
@@ -820,7 +820,6 @@ def start_jupyter(request):
 
 
 @csrf_exempt
-@one_mlflow_step_at_a_time
 def train_model(request):
     """
     Vista Django para entrenamiento de modelos con gestión de MLflow.
@@ -861,20 +860,8 @@ def train_model(request):
         shared_db_path = os.path.join(base_dir, "shared_mlflow.db")
         mlflow.set_tracking_uri(f"sqlite:///{shared_db_path}")
         
-        # 4. Limpieza preventiva de ejecuciones
-        if mlflow.active_run():
-            mlflow.end_run()
-            logger.warning("Run MLflow activa detectada y finalizada")
-
-        # 5. Ejecutar la lógica principal de entrenamiento
-        result = train_model_logic(
-            dataset_file=request.FILES['file'],
-            data=data
-        )
-
-        # 6. Limpieza final asegurando estado limpio
-        if mlflow.active_run():
-            mlflow.end_run()
+        # 4. Run the training, with no active run left before or after it
+        result = run_training(train_model_logic, mlflow, dataset_file=request.FILES['file'], data=data)
 
         experiment_name = os.path.basename(experiment_dir)
         mlflow_experiment = mlflow.get_experiment_by_name(experiment_name)
@@ -927,8 +914,6 @@ def train_model(request):
         
     except Exception as e:
         logger.error(f"Error inesperado: {str(e)}", exc_info=True)
-        if mlflow.active_run():
-            mlflow.end_run()
         return JsonResponse({
             "status": "error",
             "message": "Error interno del servidor",

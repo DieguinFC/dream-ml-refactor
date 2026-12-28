@@ -14,7 +14,7 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from mlflow.tracking import MlflowClient
 
-from api import services, views
+from api import run_lock, services, utils, views
 from apiTimeSeries import services as ts_services
 from apiTimeSeries import views as ts_views
 
@@ -41,12 +41,15 @@ def ts_clean(folder):
     )
 
 
-@pytest.fixture(params=["classification", "time series"])
+APPS = [
+    SimpleNamespace(services=services, views=views, clean=clean),
+    SimpleNamespace(services=ts_services, views=ts_views, clean=ts_clean),
+]
+
+
+@pytest.fixture(params=APPS, ids=["classification", "time series"])
 def app(request):
-    return {
-        "classification": SimpleNamespace(services=services, views=views, clean=clean),
-        "time series": SimpleNamespace(services=ts_services, views=ts_views, clean=ts_clean),
-    }[request.param]
+    return request.param
 
 
 @pytest.fixture
@@ -93,6 +96,10 @@ def overlap(paused_step, first, second):
         return running.result(), waiting.result()
 
 
+def train_request(rf, folder):
+    return rf.post("/train-model/", {"file": csv_file(), "data": json.dumps({"experiment_dir": folder})})
+
+
 def only_run(experiment_id):
     runs = MlflowClient().search_runs([experiment_id])
     assert [run.info.status for run in runs] == ["FINISHED"]
@@ -113,18 +120,73 @@ def test_a_step_waits_for_the_one_that_is_running(app, new_experiment, paused_st
 
 def test_training_does_not_end_the_run_of_another_step(app, new_experiment, paused_step, rf, monkeypatch):
     folder, experiment_id = new_experiment()
-
-    def fake_training(*args, **kwargs):
-        return {"run_id": "trained"}
-
-    if app.views is views:
-        monkeypatch.setattr(views, "train_model_logic", fake_training)
-    else:
-        monkeypatch.setattr(ts_views.trainModelService, "train_model_logic", fake_training)
-    request = rf.post("/train-model/", {"file": csv_file(), "data": json.dumps({"experiment_dir": folder})})
+    owner = views if app.views is views else ts_views.trainModelService
+    monkeypatch.setattr(owner, "train_model_logic", lambda **kwargs: {"run_id": "trained"})
+    request = train_request(rf, folder)
 
     first, response = overlap(paused_step, lambda: app.clean(folder), lambda: app.views.train_model(request))
 
     assert response.status_code == 200
     assert only_run(experiment_id).info.run_id == first["run_id"]
     assert MlflowClient().search_runs([DEFAULT_EXPERIMENT_ID]) == []
+
+
+@pytest.fixture
+def busy(monkeypatch):
+    """Another thread holds the turn, as a long training would, and the wait is short."""
+    monkeypatch.setattr(run_lock, "WAIT_SECONDS", 0.2)
+    taken, release = threading.Event(), threading.Event()
+
+    def hold():
+        with run_lock.mlflow_step():
+            taken.set()
+            release.wait(120)
+
+    thread = threading.Thread(target=hold)
+    thread.start()
+    assert taken.wait(10)
+    yield
+    release.set()
+    thread.join()
+
+
+def test_a_step_stops_waiting_after_the_limit(app, new_experiment, busy):
+    folder, experiment_id = new_experiment()
+
+    with pytest.raises(run_lock.StepInProgressError, match="Hay otro paso en ejecución"):
+        app.clean(folder)
+
+    assert MlflowClient().search_runs([experiment_id]) == []
+
+
+def test_training_answers_500_with_the_reason_after_the_limit(app, new_experiment, busy, rf):
+    folder, _ = new_experiment()
+
+    response = app.views.train_model(train_request(rf, folder))
+
+    assert response.status_code == 500
+    body = json.loads(response.content)
+    assert set(body) == {"status", "message", "error_details"}
+    assert "Hay otro paso en ejecución" in body["error_details"]
+
+
+def test_requests_that_do_not_train_are_answered_without_waiting(app, busy, rf, monkeypatch, tmp_path):
+    def no_turn(*args, **kwargs):
+        raise AssertionError("asked for the turn")
+
+    monkeypatch.setattr(app.views, "run_training", no_turn)
+
+    assert app.views.train_model(rf.get("/train-model/")).status_code == 405
+    assert app.views.train_model(rf.post("/train-model/")).status_code == 400
+    # The manual EDA does not take the turn: its run can live next to another one.
+    with pytest.raises(FileNotFoundError):
+        utils.start_jupyter_logic(str(tmp_path / "missing"), "run")
+
+
+def test_the_turn_is_released_when_a_step_fails(monkeypatch):
+    monkeypatch.setattr(run_lock, "WAIT_SECONDS", 5)
+    with pytest.raises(ZeroDivisionError):
+        run_lock.one_mlflow_step_at_a_time(lambda: 1 / 0)()
+
+    with ThreadPoolExecutor(1) as pool:
+        assert pool.submit(run_lock.one_mlflow_step_at_a_time(lambda: "ran")).result() == "ran"

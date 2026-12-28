@@ -37,7 +37,6 @@ from mlflow import (
 )
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
-from .run_lock import one_mlflow_step_at_a_time
 
 
 
@@ -429,7 +428,6 @@ def is_port_available(port: int) -> bool:
             return False
 
 
-@one_mlflow_step_at_a_time
 def start_jupyter_logic(experiment_dir: str, run_id: str, port: int = 8888) -> dict:
     """
     Inicia un servidor de Jupyter Notebook para el EDA manual:
