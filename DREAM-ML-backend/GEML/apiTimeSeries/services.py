@@ -57,7 +57,8 @@ from api.utils import (
     send_progress_update)
 from api.paths import resolve_replay_source, upload_file_name
 from api.services import(
-    create_experiment_logic
+    create_experiment_logic,
+    publish_encoded_dataset
 )
 # ─────────────────────────────────────────────────────────────────────────────
 # Logger y configuración global
@@ -861,6 +862,8 @@ class DataEncodingService():
                 except subprocess.CalledProcessError as e:
                     logger.error(f"Error al versionar processed_train_path con DVC: {e}", exc_info=True)
                     raise RuntimeError(f"Error al versionar processed_train_path con DVC: {e}")
+
+                publish_encoded_dataset(experiment_dir, rel_processed_train_path)
 
                 try:
                     log_artifact(processed_train_path, artifact_path="processed_train_data")

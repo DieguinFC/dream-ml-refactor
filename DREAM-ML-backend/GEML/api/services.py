@@ -84,6 +84,29 @@ def _commit_if_staged(experiment_dir: str, message: str) -> None:
     logger.info(f"Commit realizado en Git: {message}")
 
 
+def publish_encoded_dataset(experiment_dir: str, rel_path: str) -> None:
+    """Commit the .dvc file of an encoded dataset and push its data to the DVC remote.
+
+    `rel_path` is the dataset inside the experiment, already tracked with `dvc add`.
+    Used by both apps. Encoding the same data again stages nothing, so it adds no commit.
+    """
+    rel_path = rel_path.replace("\\", "/")
+    try:
+        subprocess.run(["git", "add", f"{rel_path}.dvc"], cwd=experiment_dir, check=True)
+        subprocess.run(["git", "add", "processed/.gitignore"], cwd=experiment_dir, check=True)
+        _commit_if_staged(experiment_dir, f"Add encoded data {rel_path} with DVC")
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Error al comitear el archivo codificado .dvc en Git: {e}", exc_info=True)
+        raise RuntimeError(f"Error al comitear el archivo codificado .dvc en Git: {e}")
+
+    try:
+        subprocess.run(["dvc", "push", rel_path], cwd=experiment_dir, check=True)
+        logger.info("Archivo codificado subido al remoto de DVC.")
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Error al subir el archivo codificado al remoto de DVC: {e}", exc_info=True)
+        raise RuntimeError(f"Error al subir el archivo codificado al remoto de DVC: {e}")
+
+
 
 
 
@@ -1018,6 +1041,8 @@ def encode_csv_logic(
             except subprocess.CalledProcessError as e:
                 logger.error(f"Error al versionar processed_train_path con DVC: {e}", exc_info=True)
                 raise RuntimeError(f"Error al versionar processed_train_path con DVC: {e}")
+
+            publish_encoded_dataset(experiment_dir, rel_processed_train_path)
 
             try:
                 log_artifact(processed_train_path, artifact_path="processed_train_data")
