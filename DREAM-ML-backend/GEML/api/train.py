@@ -297,6 +297,18 @@ def save_pipeline_config(experiment_dir, config):
 # RANDOM SEARCH HELPER FUNCTIONS
 # ======================
 
+def effective_logistic_penalty(solver: str, penalty: str) -> str:
+    """Return the penalty the solver really trains with, as the text that is recorded."""
+    if solver == "liblinear" and penalty == "none":
+        return "l2"  # liblinear cannot train without a penalty
+    if solver == "lbfgs" and penalty not in ["l2", "none"]:
+        return "l2"  # lbfgs only supports l2 and none
+    return penalty
+
+def to_sklearn_penalty(penalty: str):
+    """Translate the "none" of the API into the None that scikit-learn expects."""
+    return None if penalty == "none" else penalty
+
 def generate_random_logistic_params(random_search_params: dict) -> dict:
     """
     Genera parámetros aleatorios para Logistic Regression basados en los rangos especificados.
@@ -329,9 +341,8 @@ def generate_random_logistic_params(random_search_params: dict) -> dict:
     penalty = str(np.random.choice(ranges["penalty_options"]))
 
     # Validar compatibilidad solver-penalty
-    if solver == "lbfgs" and penalty not in ["l2", "none"]:
-        penalty = "l2"
-    elif solver == "liblinear" and penalty == "elasticnet":
+    penalty = effective_logistic_penalty(solver, penalty)
+    if solver == "liblinear" and penalty == "elasticnet":
         penalty = "l2"
 
     params = {
@@ -647,7 +658,9 @@ def train_logistic_regression_model(dataset_path, data, experiment_dir):
                 random_params = generate_random_logistic_params(random_search_params)
 
                 # Crear y entrenar modelo
-                model_spec = LogisticRegression(**random_params)
+                model_spec = LogisticRegression(
+                    **{**random_params, "penalty": to_sklearn_penalty(random_params["penalty"])}
+                )
                 model_spec.fit(X_train, y_train)
 
                 # Evaluar en validation set
@@ -737,10 +750,7 @@ def train_logistic_regression_model(dataset_path, data, experiment_dir):
             penalty = trial.suggest_categorical('penalty', penalty_config["choices"])
 
             # Handle solver-penalty compatibility
-            if solver == "liblinear" and penalty == "none":
-                penalty = "l2"  # liblinear doesn't support penalty='none'
-            if solver == "lbfgs" and penalty not in ["l2", "none"]:
-                penalty = "l2"  # lbfgs only supports l2 and none
+            penalty = effective_logistic_penalty(solver, penalty)
 
             try:
                 # Train model with suggested parameters
@@ -748,7 +758,7 @@ def train_logistic_regression_model(dataset_path, data, experiment_dir):
                     C=C,
                     max_iter=max_iter,
                     solver=solver,
-                    penalty=penalty,
+                    penalty=to_sklearn_penalty(penalty),
                     random_state=SEED,
                     n_jobs=N_JOBS
                 )
@@ -810,7 +820,11 @@ def train_logistic_regression_model(dataset_path, data, experiment_dir):
             )
 
         # Extract best parameters
-        best_params_dict = study.best_params
+        best_params_dict = dict(study.best_params)
+        # Record the penalty the best trial was trained with, not the one suggested
+        best_params_dict['penalty'] = effective_logistic_penalty(
+            best_params_dict['solver'], best_params_dict['penalty']
+        )
         best_score = -study.best_value  # Convert back to positive accuracy
 
         # Log optimization results
@@ -829,7 +843,7 @@ def train_logistic_regression_model(dataset_path, data, experiment_dir):
             C=best_params_dict['C'],
             max_iter=best_params_dict['max_iter'],
             solver=best_params_dict['solver'],
-            penalty=best_params_dict['penalty'],
+            penalty=to_sklearn_penalty(best_params_dict['penalty']),
             random_state=SEED,
             n_jobs=N_JOBS
         )
