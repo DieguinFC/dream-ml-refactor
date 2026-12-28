@@ -43,6 +43,7 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 
 from .log_utils import log_value
+from .run_lock import one_mlflow_step_at_a_time
 from .services import create_experiment_logic
 from .paths import (
     ExperimentNotFoundError,
@@ -819,6 +820,7 @@ def start_jupyter(request):
 
 
 @csrf_exempt
+@one_mlflow_step_at_a_time
 def train_model(request):
     """
     Vista Django para entrenamiento de modelos con gestión de MLflow.

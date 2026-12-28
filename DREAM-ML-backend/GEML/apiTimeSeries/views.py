@@ -42,6 +42,7 @@ from django.views.decorators.http import require_safe
 # ─────────────────────────────────────────────────────────────────────────────
 from api.log_utils import log_value
 from api.paths import try_resolve_experiment_dir
+from api.run_lock import one_mlflow_step_at_a_time
 from .services import (
     PipelineService, 
     PreProcessingService,
@@ -385,6 +386,7 @@ def encode_csv(request):
 # TS.4 Model Training
 # ────────────────────────────────────────────────────────────────────────────-
 @csrf_exempt
+@one_mlflow_step_at_a_time
 def train_model(request):
     """
     Vista Django para entrenamiento de modelos con gestión de MLflow.
