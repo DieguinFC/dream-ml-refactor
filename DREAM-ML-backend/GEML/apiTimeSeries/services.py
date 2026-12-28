@@ -45,7 +45,7 @@ from ydata_profiling import ProfileReport
 # Importaciones locales
 # ─────────────────────────────────────────────────────────────────────────────
 from .data_cleaning_utils import limpiar_datos
-from .data_encoding_utils import encode_data
+from .data_encoding_utils import dropping_nans_breaks_frequency, encode_data
 from apiTimeSeries.train import train_arima_model, train_xgboost_model, train_lstm_model, train_patchtsmixer_model
 import sys
 import os
@@ -754,6 +754,14 @@ class DataEncodingService():
         except Exception as e:
             logger.error(f"Error al validar columnas en el archivo CSV: {raw_file_path}", exc_info=True)
             raise RuntimeError(f"Error al validar columnas en el archivo CSV: {e}")
+
+        # Checked before MLflow and DVC, so a refused encoding leaves nothing behind (#169).
+        if (lag_nan_handling == "drop" and lag_periods > 0
+                and dropping_nans_breaks_frequency(df, input_features, lag_periods, date_column)):
+            raise ValueError(
+                "Eliminar filas con NaN deja huecos en las fechas o muy pocas filas, y la serie no se "
+                "podría entrenar. Usa 'Rellenar hacia adelante' o trata los valores faltantes en la limpieza."
+            )
 
         # 5. Configurar MLflow
         base_dir = os.path.dirname(experiment_dir)

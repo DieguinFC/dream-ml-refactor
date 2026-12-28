@@ -56,6 +56,33 @@ def handle_lag_nans(df: pd.DataFrame, nan_handling: str) -> pd.DataFrame:
     else:
         raise ValueError(f"Invalid nan_handling option: {nan_handling}. Use 'drop', 'forward_fill', or 'leave_as_is'")
 
+def _has_regular_frequency(dates: pd.Series) -> bool:
+    """Tell whether training could infer a frequency, as load_and_validate_ts_data does."""
+    # infer_freq needs at least three dates.
+    return len(dates) >= 3 and pd.infer_freq(pd.DatetimeIndex(dates).sort_values()) is not None
+
+def dropping_nans_breaks_frequency(df: pd.DataFrame, input_features: list, lag_periods: int,
+                                   date_column: Optional[str] = None) -> bool:
+    """
+    Tell whether nan_handling "drop" would turn a regular series into one training refuses.
+
+    The rows that the lags leave empty are the first ones, so dropping them is fine. A
+    missing value further on leaves a gap in the dates. Series that are not regular to
+    begin with, or whose date column cannot be read as dates, are not judged here.
+    """
+    if date_column is None:
+        date_column = df.columns[0]
+    if date_column not in df.columns:
+        return False
+    try:
+        dates = pd.to_datetime(df[date_column])
+    except (ValueError, TypeError):
+        return False
+
+    features = [col for col in input_features if not col.endswith("_vacio")]
+    kept = handle_lag_nans(create_lag_features(df, features, lag_periods, date_column), "drop")
+    return _has_regular_frequency(dates) and not _has_regular_frequency(dates.loc[kept.index])
+
 # LEGACY/AUXILIARY FUNCTIONS - Kept intact but not used in main flow
 def encode_input_features(df:pd.DataFrame, input_features: list) -> pd.DataFrame:
     # 1. Codificación de variables de entrada (features)
