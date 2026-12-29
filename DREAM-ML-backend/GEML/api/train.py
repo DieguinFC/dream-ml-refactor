@@ -452,6 +452,23 @@ def generate_random_xgboost_params(random_search_params: dict) -> dict:
 # BAYESIAN SEARCH HELPER FUNCTIONS
 # ======================
 
+def validated_bayesian_trials(bayesian_config: dict) -> tuple:
+    """Return ``(n_trials, n_initial_points)``, or raise ``ValueError`` if they cannot be used.
+
+    The initial points are random trials taken from ``n_trials``, so at least one trial must
+    be left for the search itself.
+    """
+    n_trials = bayesian_config.get("n_trials", 50)
+    n_initial_points = bayesian_config.get("n_initial_points", 10)
+    if n_trials < 1:
+        raise ValueError(f"n_trials must be at least 1, got {n_trials}")
+    if n_initial_points >= n_trials:
+        raise ValueError(
+            f"n_initial_points ({n_initial_points}) must be less than n_trials ({n_trials})"
+        )
+    return n_trials, n_initial_points
+
+
 def convert_frontend_bayesian_params(frontend_params: dict) -> dict:
     """
     Convierte parámetros de búsqueda Bayesiana del formato frontend al formato backend.
@@ -691,21 +708,12 @@ def train_logistic_regression_model(dataset_path, data, experiment_dir):
     elif hyperparameter_search_strategy == "bayesian":
         # Extract Bayesian configuration
         bayesian_config = data.get("bayesian_config", {})
-        n_trials = bayesian_config.get("n_trials", 50)
-        n_initial_points = bayesian_config.get("n_initial_points", 10)
+        n_trials, n_initial_points = validated_bayesian_trials(bayesian_config)
         timeout_seconds = bayesian_config.get("timeout_seconds", None)
 
         # Extract custom parameter ranges from frontend and convert format
         frontend_bayesian_params = data.get("bayesian_search_params", {})
         bayesian_search_params = convert_frontend_bayesian_params(frontend_bayesian_params)
-
-        # Validate bayesian config
-        if n_trials < 1:
-            raise ValueError(f"n_trials must be at least 1, got {n_trials}")
-        if n_initial_points >= n_trials:
-            raise ValueError(
-                f"n_initial_points ({n_initial_points}) must be less than n_trials ({n_trials})"
-            )
 
         logger.info("="*60)
         logger.info("Configuración Búsqueda Bayesiana (Optuna):")
@@ -1124,21 +1132,12 @@ def train_mlp_model(dataset_path, data, experiment_dir):
     elif hyperparameter_search_strategy == "bayesian":
         # Extract Bayesian configuration
         bayesian_config = data.get("bayesian_config", {})
-        n_trials = bayesian_config.get("n_trials", 50)
-        n_initial_points = bayesian_config.get("n_initial_points", 10)
+        n_trials, n_initial_points = validated_bayesian_trials(bayesian_config)
         timeout_seconds = bayesian_config.get("timeout_seconds", None)
 
         # Extract custom parameter ranges from frontend and convert format
         frontend_bayesian_params = data.get("bayesian_search_params", {})
         bayesian_search_params = convert_frontend_bayesian_params(frontend_bayesian_params)
-
-        # Validate bayesian config
-        if n_trials < 1:
-            raise ValueError(f"n_trials must be at least 1, got {n_trials}")
-        if n_initial_points >= n_trials:
-            raise ValueError(
-                f"n_initial_points ({n_initial_points}) must be less than n_trials ({n_trials})"
-            )
 
         logger.info("="*60)
         logger.info("Configuración Búsqueda Bayesiana MLP (Optuna):")
@@ -1612,21 +1611,12 @@ def train_xgboost_model(dataset_path, data, experiment_dir):
     elif hyperparameter_search_strategy == "bayesian":
         # Extract Bayesian configuration
         bayesian_config = data.get("bayesian_config", {})
-        n_trials = bayesian_config.get("n_trials", 50)
-        n_initial_points = bayesian_config.get("n_initial_points", 10)
+        n_trials, n_initial_points = validated_bayesian_trials(bayesian_config)
         timeout_seconds = bayesian_config.get("timeout_seconds", None)
 
         # Extract custom parameter ranges from frontend
         frontend_bayesian_params = data.get("bayesian_search_params", {})
         bayesian_search_params = convert_frontend_bayesian_params(frontend_bayesian_params)
-
-        # Validate bayesian config
-        if n_trials < 1:
-            raise ValueError(f"n_trials must be at least 1, got {n_trials}")
-        if n_initial_points >= n_trials:
-            raise ValueError(
-                f"n_initial_points ({n_initial_points}) must be less than n_trials ({n_trials})"
-            )
 
         logger.info("="*60)
         logger.info("Configuración Búsqueda Bayesiana XGBoost (Optuna):")

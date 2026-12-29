@@ -444,9 +444,24 @@ const TrainCard = () => {
     return true;
   };
 
+  // Reason why the Bayesian trials cannot be used, or "" when they can. The initial points
+  // are part of n_trials, and the field is "" while the user retypes it.
+  const getBayesianTrialsError = () => {
+    const { n_trials, n_initial_points } = bayesianConfig;
+    if (n_initial_points === "") {
+      return "Indica los puntos iniciales (n_initial_points) en la Configuración Avanzada.";
+    }
+    if (n_trials <= n_initial_points) {
+      return `n_trials (${n_trials}) debe ser mayor que n_initial_points (${n_initial_points}). Aumenta las pruebas o reduce los puntos iniciales en la Configuración Avanzada.`;
+    }
+    return "";
+  };
+  const bayesianTrialsError = getBayesianTrialsError();
+
   // Validation function for Bayesian Search parameters
   const isBayesianSearchParamsValid = () => {
     if (optimizationMethod !== "bayesian") return true;
+    if (bayesianTrialsError) return false;
 
     // Validate number of trials
     if (bayesianConfig.n_trials < 1 || bayesianConfig.n_trials > 200) return false;
@@ -814,7 +829,8 @@ const TrainCard = () => {
                     max: 200
                   }
                 }}
-                helperText="Entre 1 y 200 pruebas (recomendado: 30-100). Bayesian optimization es costoso."
+                error={Boolean(bayesianTrialsError)}
+                helperText={bayesianTrialsError || "Entre 1 y 200 pruebas (recomendado: 30-100). Bayesian optimization es costoso."}
                 sx={{ width: "100%", mb: 2 }}
               />
 
@@ -842,9 +858,10 @@ const TrainCard = () => {
                       value={bayesianConfig.n_initial_points}
                       onChange={(e) => setBayesianConfig({
                         ...bayesianConfig,
-                        n_initial_points: Math.max(1, Number.parseInt(e.target.value) || 10)
+                        n_initial_points: e.target.value === "" ? "" : Math.max(1, Number.parseInt(e.target.value) || 1)
                       })}
                       slotProps={{ input: { min: 1 } }}
+                      error={Boolean(bayesianTrialsError)}
                       helperText="Número de evaluaciones aleatorias antes de iniciar optimización"
                       size="small"
                       sx={{ width: "100%", mb: 2 }}
