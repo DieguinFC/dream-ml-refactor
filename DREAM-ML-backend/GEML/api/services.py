@@ -54,7 +54,8 @@ from .run_lock import one_mlflow_step_at_a_time
 from .train import (
     train_logistic_regression_model,
     train_mlp_model,
-    train_xgboost_model
+    train_xgboost_model,
+    validated_bayesian_trials
 )
 from .utils import (
     configure_dvc_remote_logic,
@@ -1148,6 +1149,11 @@ def train_model_logic(dataset_file, data: dict) -> dict:
     supported_algorithms = ["logistic", "mlp", "xgboost"]
     if algorithm not in supported_algorithms:
         raise ValueError(f"Algoritmo no soportado. Use: {', '.join(supported_algorithms)}")
+
+    # Checked before the run starts: a ValueError raised inside it becomes a RuntimeError (500),
+    # after the dataset has already been committed to the experiment.
+    if data.get("hyperparameter_search_strategy") == "bayesian":
+        validated_bayesian_trials(data.get("bayesian_config", {}))
 
     # 2. Configurar MLflow
     base_dir = os.path.dirname(experiment_dir)
