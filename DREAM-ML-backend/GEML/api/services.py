@@ -50,6 +50,7 @@ from ydata_profiling import ProfileReport
 from .data_cleaning import limpiar_datos
 from .data_encoding import codificar_datos
 from .paths import resolve_replay_source, upload_file_name
+from .run_lock import one_mlflow_step_at_a_time
 from .train import (
     train_logistic_regression_model,
     train_mlp_model,
@@ -266,6 +267,7 @@ def create_experiment_logic(base_dir: str) -> Dict[str, str]:
 
 
 
+@one_mlflow_step_at_a_time
 def upload_and_clean_csv_logic(
     csv_file,
     experiment_dir: str,
@@ -585,6 +587,7 @@ def upload_and_clean_csv_logic(
 
 
 
+@one_mlflow_step_at_a_time
 def generate_eda_logic(
     dataset_type: str,
     experiment_dir: str,
@@ -861,6 +864,7 @@ def generate_eda_logic(
 
 
 
+@one_mlflow_step_at_a_time
 def encode_csv_logic(
     csv_file,
     experiment_dir: str,
@@ -1122,6 +1126,7 @@ def encode_csv_logic(
 
 
 
+@one_mlflow_step_at_a_time
 def train_model_logic(dataset_file, data: dict) -> dict:
     """
     Lógica interna para entrenar modelos con:

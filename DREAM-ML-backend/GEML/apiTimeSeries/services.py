@@ -56,6 +56,7 @@ from api.utils import (
     init_dvc_logic,
     send_progress_update)
 from api.paths import resolve_replay_source, upload_file_name
+from api.run_lock import one_mlflow_step_at_a_time
 from api.services import(
     create_experiment_logic,
     publish_encoded_dataset
@@ -129,6 +130,7 @@ class PreProcessingService():
                 "validation_warnings": [f"Error processing preview: {str(e)}"]
             }
 
+    @one_mlflow_step_at_a_time
     def upload_and_clean_csv_logic(
         self,
         csv_file,
@@ -443,6 +445,7 @@ class EdaService():
     def __init__(self) -> None:
         pass
 
+    @one_mlflow_step_at_a_time
     def generate_eda_logic(self, 
         dataset_type:str, 
         experiment_dir:str, 
@@ -675,6 +678,7 @@ class DataEncodingService():
     def __init__(self) -> None:
         pass
 
+    @one_mlflow_step_at_a_time
     def encode_csv_logic(self,
         csv_file,
         experiment_dir: str,
@@ -950,6 +954,7 @@ class DataEncodingService():
 class TrainModelService():
     def __init__(self) -> None:
         pass
+    @one_mlflow_step_at_a_time
     def train_model_logic(self,
                           dataset_file,
                           data:dict) ->dict:
@@ -1101,7 +1106,6 @@ class TrainModelService():
                 }
 
             except Exception as e:
-                mlflow.end_run(status="FAILED")
                 mlflow.set_tag("training_status", "failed")
                 logger.error(f"Error durante el entrenamiento: {str(e)}", exc_info=True)
                 raise RuntimeError(f"Error en el proceso de entrenamiento: {str(e)}")
