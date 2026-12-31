@@ -504,17 +504,23 @@ def evaluate_arima_model(model, y_train: pd.Series, y_true: pd.Series, prefix: s
                          y_val=None) -> Tuple[Dict, Dict]:
     """
     Evalúa el modelo ARIMA y genera métricas/gráficos
+
+    The forecast always starts right after the train split. To evaluate the test split,
+    pass `y_val`: the validation dates are forecast too and then dropped. `exog` must
+    cover every forecast date, so for test it holds the validation and test rows.
     """
     try:
         # Generar predicciones out-of-sample
-        forecast_steps = len(y_true)
+        skipped_steps = 0 if y_val is None else len(y_val)
+        forecast_steps = skipped_steps + len(y_true)
 
         # Si el modelo tiene exog, pasarlo al forecast
         if exog is not None:
             forecast = model.forecast(steps=forecast_steps, exog=exog)
         else:
             forecast = model.forecast(steps=forecast_steps)
-        
+        forecast = forecast[skipped_steps:] if isinstance(forecast, np.ndarray) else forecast.iloc[skipped_steps:]
+
         # Si forecast es un array, crear un Series con el índice correcto
         if isinstance(forecast, np.ndarray):
             y_pred = pd.Series(forecast, index=y_true.index)
@@ -2597,7 +2603,8 @@ def train_arima_model(dataset_path: str, data: Dict, experiment_dir: str) -> Dic
     # Evaluación del modelo
     # Para todos los métodos (grid, random, manual), hacer evaluación estándar
     val_metrics, val_artifacts = evaluate_arima_model(model, y_train, y_val, "val", forecast_horizon, experiment_dir, exog_val)
-    test_metrics, test_artifacts = evaluate_arima_model(model, y_train, y_test, "test", forecast_horizon, experiment_dir, exog_test, y_val)
+    exog_after_train = None if exog_test is None else pd.concat([exog_val, exog_test])
+    test_metrics, test_artifacts = evaluate_arima_model(model, y_train, y_test, "test", forecast_horizon, experiment_dir, exog_after_train, y_val)
     
     # Finalizar y registrar energía
     tracker.stop()
