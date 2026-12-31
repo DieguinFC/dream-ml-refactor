@@ -1,0 +1,9 @@
+{
+  "tolerance": {
+    "arima": 1e-06,
+    "xgboost": 1e-06,
+    "lstm": 1e-06,
+    "patchtsmixer": 1e-06
+  },
+  "metrics": {}
+}
