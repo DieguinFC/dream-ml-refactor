@@ -5061,10 +5061,13 @@ def train_lstm_model(dataset_path: str, data: Dict, experiment_dir: str) -> Dict
 
             input_shape = (X_train.shape[1], X_train.shape[2])
 
+            # One generator for the whole search: a new one per iteration would repeat the same draw
+            rng = np.random.default_rng(seed=SEED)
+
             # Random search loop
             for i in range(n_random_iterations):
                 # Generate random parameters
-                params = generate_random_lstm_params(random_search_params)
+                params = generate_random_lstm_params(random_search_params, rng)
 
                 logger.info(
                     f"Random Search - Iteración {i+1}/{n_random_iterations}: "

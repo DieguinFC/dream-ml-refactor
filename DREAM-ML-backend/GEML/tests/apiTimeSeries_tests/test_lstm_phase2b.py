@@ -321,11 +321,11 @@ def test_random_search_warning_threshold(synthetic_lstm_dataset, experiment_dir,
         original_generate = generate_random_lstm_params
         call_count = [0]
 
-        def limited_generate(params):
+        def limited_generate(params, rng):
             call_count[0] += 1
             if call_count[0] > 2:  # Only run 2 iterations
                 raise StopIteration("Test early exit")
-            return original_generate(params)
+            return original_generate(params, rng)
 
         with patch('apiTimeSeries.train.generate_random_lstm_params', side_effect=limited_generate):
             try:
