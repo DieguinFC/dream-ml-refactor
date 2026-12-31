@@ -67,7 +67,10 @@ def test_each_iteration_tries_different_hyperparameters(search):
 
 
 def test_the_same_search_tries_the_same_sequence(search):
-    assert search(5, {}) == search(5, {})
+    first = search(5, {})
+    second = search(5, {})
+
+    assert second == first
 
 
 def test_every_iteration_respects_the_ranges_of_the_user(search):
