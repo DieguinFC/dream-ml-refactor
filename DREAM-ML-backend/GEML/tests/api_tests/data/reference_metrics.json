@@ -1,0 +1,8 @@
+{
+  "tolerance": {
+    "logistic": 1e-6,
+    "mlp": 1e-6,
+    "xgboost": 1e-6
+  },
+  "metrics": {}
+}
