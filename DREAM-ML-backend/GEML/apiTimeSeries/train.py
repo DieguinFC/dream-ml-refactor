@@ -5335,8 +5335,6 @@ def train_lstm_model(dataset_path: str, data: Dict, experiment_dir: str) -> Dict
                 np.random.seed(SEED)
                 tf.random.set_seed(SEED)
                 random.seed(SEED)
-                tf.config.threading.set_intra_op_parallelism_threads(1)
-                tf.config.threading.set_inter_op_parallelism_threads(1)
                 tf.config.experimental.enable_op_determinism()
 
                 # Suggest hyperparameters with configurable or default ranges (Phase 9)
