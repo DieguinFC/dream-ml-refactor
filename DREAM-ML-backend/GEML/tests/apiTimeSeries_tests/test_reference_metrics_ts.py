@@ -101,6 +101,8 @@ def measure(tmp_path, isolated_mlflow, monkeypatch, record_property):
     monkeypatch.setattr(train, "MlflowClient", MagicMock())
     path = tmp_path / "series.csv"
     dataset().to_csv(path, index=False)
+    experiment_dir = tmp_path / "experiment"
+    experiment_dir.mkdir()  # train_lstm_model expects it to exist, as in the application
 
     def run(algorithm, **changed):
         data = {
@@ -115,7 +117,7 @@ def measure(tmp_path, isolated_mlflow, monkeypatch, record_property):
         set_seed(train.SEED)
         mlflow.set_experiment("reference-metrics")
         with mlflow.start_run():
-            result = TRAINERS[algorithm](str(path), data, str(tmp_path / "experiment"))
+            result = TRAINERS[algorithm](str(path), data, str(experiment_dir))
         obtained = {**result["val_metrics"], **result["test_metrics"]}
         # ARIMA and XGBoost return None, without raising, when their evaluation fails.
         assert None not in obtained.values(), f"Missing metrics: {obtained}"
