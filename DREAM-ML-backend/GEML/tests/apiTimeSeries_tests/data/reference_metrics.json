@@ -3,7 +3,16 @@
     "arima": 0.005,
     "xgboost": 1e-06,
     "lstm": 0.001,
-    "patchtsmixer": 0.0001
+    "patchtsmixer": 0.0001,
+    "arima_grid": 0.005,
+    "arima_random": 0.005,
+    "arima_bayesian": 0.005,
+    "xgboost_grid": 1e-06,
+    "xgboost_random": 1e-06,
+    "xgboost_bayesian": 1e-06,
+    "lstm_grid": 0.001,
+    "lstm_random": 0.001,
+    "lstm_bayesian": 0.001
   },
   "metrics": {
     "arima": {

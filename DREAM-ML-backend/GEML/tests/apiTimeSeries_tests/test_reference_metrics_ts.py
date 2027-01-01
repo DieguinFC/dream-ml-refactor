@@ -1,9 +1,10 @@
-"""Reference metrics of the time-series algorithms (#178).
+"""Reference metrics of the time-series algorithms (#178) and their searches (#183).
 
 ARIMA, XGBoost, LSTM and PatchTSMixer are really trained, in manual mode, on a short fixed
 series. Their validation and test metrics are compared with `data/reference_metrics.json`,
 so that moving the training code cannot change its results unnoticed. Only the model
-registry is replaced.
+registry is replaced. The same is done with short grid, random and Bayesian searches;
+PatchTSMixer only has the manual mode.
 
 The stored values were measured in CI, where the comparison runs. Do not update them to
 make a refactor pass: they only change together with a dependency upgrade or a fix that
@@ -67,6 +68,69 @@ CHANGED = {
     "patchtsmixer": {"d_model": 4},
 }
 
+ARIMA_RANGES = {
+    "p": {"min": 1, "max": 2},
+    "q": {"min": 0, "max": 1},
+    "trend": {"choices": ["n", "c"]},
+    "enforce_stationarity": {"choices": [True]},
+    "enforce_invertibility": {"choices": [True]},
+}
+LSTM_RANGES = {
+    "lstm_units": {"choices": [4, 8]},
+    "learning_rate": {"min": 0.005, "max": 0.02},
+    "batch_size": {"choices": [16]},
+    "epochs": {"min": 5, "max": 10},
+    "time_steps": {"min": 5, "max": 8},
+}
+SEARCHES = {
+    "arima_grid": {"grid_search": {"p": [1, 2], "d": [0], "q": [0, 1]}},
+    # Without features: this search ignores them, so fixing that will not change these values.
+    "arima_random": {
+        "input_features": [],
+        "n_random_iterations": 4,
+        "random_search_params": {"p_range": [1, 4], "d_range": [0, 1], "q_range": [0, 2]},
+    },
+    "arima_bayesian": {
+        "bayesian_config": {"n_trials": 6, "n_initial_points": 3, "param_ranges": ARIMA_RANGES},
+    },
+    "xgboost_grid": {},  # its 81 combinations are fixed in the code
+    "xgboost_random": {
+        "n_random_iterations": 5,
+        "random_search_params": {"n_estimators_range": [20, 60]},
+    },
+    "xgboost_bayesian": {
+        "bayesian_config": {
+            "n_trials": 8, "n_initial_points": 4,
+            "param_ranges": {"n_estimators": {"min": 20, "max": 60}},
+        },
+    },
+    "lstm_grid": {
+        "grid_search_params": {
+            "lstm_units_options": [[4], [8]], "dropout_rate_options": [0.1],
+            "recurrent_dropout_rate_options": [0.1], "learning_rate_options": [0.01],
+            "batch_size_options": [16], "epochs_options": [10],
+        },
+    },
+    "lstm_random": {
+        "n_random_iterations": 3,
+        "random_search_params": {
+            "lstm_units_options": [[4], [8]], "learning_rate_range": [0.005, 0.02],
+            "batch_size_options": [16], "epochs_range": [5, 10],
+        },
+    },
+    # It needs more than 50 validation rows; the default split leaves 45 of the 300.
+    "lstm_bayesian": {
+        "split_ratios": {"train": 0.6, "val": 0.2, "test": 0.2},
+        "bayesian_config": {"n_trials": 4, "n_initial_points": 2, "param_ranges": LSTM_RANGES},
+    },
+}
+# One search setting per algorithm that leads to a clearly different model.
+CHANGED_SEARCHES = {
+    "arima_grid": {"grid_search": {"p": [1], "d": [1], "q": [0]}},
+    "xgboost_random": {"random_search_params": {"n_estimators_range": [2, 4]}},
+    "lstm_random": {"random_search_params": {"lstm_units_options": [[2]], "epochs_range": [2, 3]}},
+}
+
 
 def dataset():
     """300 days with a trend, a 20-day season and the effect of the previous `x`, plus noise.
@@ -104,7 +168,7 @@ def measure(tmp_path, isolated_mlflow, monkeypatch, record_property):
     experiment_dir = tmp_path / "experiment"
     experiment_dir.mkdir()  # train_lstm_model expects it to exist, as in the application
 
-    def run(algorithm, **changed):
+    def run(algorithm, search=None, **changed):
         data = {
             "date_col_name": "date",
             "target_variable": "value",
@@ -112,6 +176,7 @@ def measure(tmp_path, isolated_mlflow, monkeypatch, record_property):
             "hyperparameter_search_strategy": "manual",
             "manual_params": {**PARAMS[algorithm], **changed},
             **OPTIONS[algorithm],
+            **(search or {}),
         }
         # PatchTSMixer does not reset the seeds when its training starts.
         set_seed(train.SEED)
@@ -123,6 +188,7 @@ def measure(tmp_path, isolated_mlflow, monkeypatch, record_property):
         assert None not in obtained.values(), f"Missing metrics: {obtained}"
         metrics = {name: float(value) for name, value in sorted(obtained.items())}
         record_property("metrics", json.dumps(metrics))
+        record_property("best_params", str(result.get("best_params")))
         record_property("cpu", cpu_model())
         return metrics
 
@@ -171,3 +237,25 @@ def test_patchtsmixer_does_not_depend_on_previous_random_numbers(measure):
     torch.rand(10)
 
     assert_matches("patchtsmixer", measure("patchtsmixer"))
+
+
+def measure_search(measure, case, **changed):
+    algorithm, strategy = case.split("_")
+    search = {"hyperparameter_search_strategy": strategy, **SEARCHES[case], **changed}
+    return measure(algorithm, search)
+
+
+@pytest.mark.parametrize("case", SEARCHES)
+def test_search_metrics_match_the_reference(measure, case):
+    obtained = measure_search(measure, case)
+
+    assert METRICS <= set(obtained)
+    assert_matches(case, obtained)
+
+
+@pytest.mark.parametrize("case", CHANGED_SEARCHES)
+def test_a_changed_search_setting_is_noticed(measure, case):
+    obtained = measure_search(measure, case, **CHANGED_SEARCHES[case])
+
+    assert case in REFERENCE["metrics"], f"No reference for {case}. Obtained: {obtained}"
+    assert differences(case, obtained), f"The change went unnoticed: {obtained}"
