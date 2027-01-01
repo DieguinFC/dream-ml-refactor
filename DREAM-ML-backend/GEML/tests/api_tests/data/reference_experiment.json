@@ -1,0 +1,598 @@
+{
+  "pipeline_config": {
+    "experiment_id": "<id>",
+    "experiment_name": "<experiment>",
+    "created_at": "<datetime>",
+    "server_timezone": "<timezone>",
+    "steps": [
+      {
+        "step": "data_cleaning",
+        "run_id": "<id>",
+        "inputs": {},
+        "outputs": {
+          "raw_data": {
+            "path": "raw/data.csv",
+            "dvc_file": "raw/data.csv.dvc"
+          },
+          "processed_eda": {
+            "path": "processed/processed_eda_data.csv",
+            "dvc_file": "processed/processed_eda_data.csv.dvc"
+          }
+        },
+        "parameters": {
+          "eliminar_duplicados": true,
+          "filtrar_outliers": false,
+          "relleno_valores_numericos": "media",
+          "valor_imputacion": null
+        },
+        "cleaning_report": {
+          "initial_rows": 61,
+          "initial_columns": [
+            "x1",
+            "x2",
+            "color",
+            "target"
+          ],
+          "converted_to_numeric": [
+            "x1",
+            "x2"
+          ],
+          "duplicates_removed": 1,
+          "numeric_missing_before": {
+            "x1": 0,
+            "x2": 1
+          },
+          "numeric_imputations": {
+            "x2": {
+              "filled_with": "mean",
+              "missing_count": 1,
+              "fill_value": 2.016949152542373
+            }
+          },
+          "categorical_missing_filled": {},
+          "outliers_removed": {},
+          "columns_removed_all_na": [],
+          "final_rows": 60,
+          "final_columns": [
+            "x1",
+            "x2",
+            "color",
+            "target"
+          ]
+        },
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission__kg": "<value>"
+        }
+      },
+      {
+        "step": "generate_eda",
+        "dataset_type": "eda",
+        "input_csv": "processed/processed_eda_data.csv",
+        "ydata_report_path": "eda_reports/ydata_report_eda.html",
+        "sweetviz_report_path": "eda_reports/sweetviz_report_eda.html",
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission__kg": "<value>"
+        }
+      },
+      {
+        "step": "data_encoding",
+        "raw_file_path": "processed/processed_eda_data.csv",
+        "processed_train_path": "processed/processed_train_processed_eda_data.csv",
+        "parameters": {
+          "input_features": [
+            "x1",
+            "x2",
+            "color"
+          ],
+          "target_variables": [
+            "target"
+          ],
+          "encode_target_ohe": false,
+          "encode_target_label": true
+        },
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission__kg": "<value>"
+        }
+      },
+      {
+        "step": "train_logistic_regression",
+        "model_name": "ReferenceModel",
+        "input_features": [
+          "x1",
+          "x2",
+          "color_green",
+          "color_red"
+        ],
+        "target_variable": "target",
+        "split_ratios": {
+          "train": 0.7,
+          "val": 0.15,
+          "test": 0.15
+        },
+        "hyperparameters": {
+          "C": 0.5,
+          "max_iter": 200,
+          "solver": "liblinear"
+        },
+        "hyperparameter_search_strategy": "none",
+        "grid_search": {
+          "use_grid_search": false,
+          "best_params": null,
+          "param_grid": null
+        },
+        "random_search": {
+          "use_random_search": false,
+          "n_random_iterations": null,
+          "random_search_params": null,
+          "best_params": null
+        },
+        "bayesian_search": {
+          "use_bayesian_search": false,
+          "n_trials": null,
+          "n_initial_points": null,
+          "timeout_seconds": null,
+          "bayesian_search_params": null,
+          "best_params": null,
+          "best_score": null,
+          "optimization_time_seconds": null,
+          "n_completed_trials": null
+        },
+        "val_metrics": {
+          "val_accuracy": "<value>",
+          "val_f1": "<value>",
+          "val_precision": "<value>",
+          "val_recall": "<value>",
+          "val_roc_auc": "<value>"
+        },
+        "test_metrics": {
+          "test_accuracy": "<value>",
+          "test_f1": "<value>",
+          "test_precision": "<value>",
+          "test_recall": "<value>",
+          "test_roc_auc": "<value>"
+        },
+        "model_path": "<base>/<experiment>/ReferenceModel.pkl",
+        "artifacts": {
+          "val": {
+            "confusion_matrix": "<base>/<experiment>/confusion_matrix_val.png",
+            "roc_curve": "<base>/<experiment>/roc_curve_val.png"
+          },
+          "test": {
+            "confusion_matrix": "<base>/<experiment>/confusion_matrix_test.png",
+            "roc_curve": "<base>/<experiment>/roc_curve_test.png"
+          }
+        },
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission_kg": "<value>"
+        }
+      }
+    ]
+  },
+  "commits": [
+    {
+      "message": "Configuración inicial DVC",
+      "files": [
+        "A\t.dvc/.gitignore",
+        "A\t.dvc/config",
+        "A\t.dvcignore",
+        "A\t.gitignore"
+      ]
+    },
+    {
+      "message": "Add raw data raw/data.csv with DVC",
+      "files": [
+        "A\traw/data.csv.dvc"
+      ]
+    },
+    {
+      "message": "Add processed EDA data processed/processed_eda_data.csv with DVC",
+      "files": [
+        "A\tprocessed/processed_eda_data.csv.dvc"
+      ]
+    },
+    {
+      "message": "Update pipeline_config.json after data_cleaning step with cleaning report",
+      "files": [
+        "A\tpipeline_config.json.dvc"
+      ]
+    },
+    {
+      "message": "Add EDA reports for dataset_type 'eda'",
+      "files": [
+        "A\teda_reports/sweetviz_report_eda.html.dvc",
+        "A\teda_reports/ydata_report_eda.html.dvc"
+      ]
+    },
+    {
+      "message": "Update pipeline_config.json after generate_eda step",
+      "files": [
+        "M\tpipeline_config.json.dvc"
+      ]
+    },
+    {
+      "message": "Add encoded data processed/processed_train_processed_eda_data.csv with DVC",
+      "files": [
+        "A\tprocessed/.gitignore",
+        "A\tprocessed/processed_train_processed_eda_data.csv.dvc"
+      ]
+    },
+    {
+      "message": "Update pipeline_config.json after data_encoding step",
+      "files": [
+        "M\tpipeline_config.json.dvc"
+      ]
+    },
+    {
+      "message": "[DVC] Add training dataset dataset_<timestamp>.csv",
+      "files": [
+        "A\ttrained/dataset_<timestamp>.csv.dvc"
+      ]
+    },
+    {
+      "message": "[DVC] Add model ReferenceModel.pkl",
+      "files": [
+        "A\tReferenceModel.pkl.dvc"
+      ]
+    }
+  ],
+  "mlflow_runs": [
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "data_cleaning",
+        "raw_file": "raw/data.csv",
+        "processed_eda_file": "processed/processed_eda_data.csv",
+        "eliminar_duplicados": "True",
+        "filtrar_outliers": "False",
+        "relleno_valores_numericos": "media"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "energy_consumed_total_kWh"
+      ],
+      "tags": {},
+      "datasets": [
+        {
+          "name": "Dataset Crudo",
+          "context": {
+            "mlflow.data.context": "raw_data"
+          },
+          "source": "{\"uri\": \"<base>/<experiment>/raw/data.csv\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x2",
+                "required": false
+              },
+              {
+                "type": "string",
+                "name": "color",
+                "required": true
+              },
+              {
+                "type": "string",
+                "name": "target",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 61,
+            "num_elements": 244
+          }
+        },
+        {
+          "name": "Dataset Limpio",
+          "context": {
+            "mlflow.data.context": "cleaned_data"
+          },
+          "source": "{\"uri\": \"<base>/<experiment>/processed/processed_eda_data.csv\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x2",
+                "required": true
+              },
+              {
+                "type": "string",
+                "name": "color",
+                "required": true
+              },
+              {
+                "type": "string",
+                "name": "target",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 60,
+            "num_elements": 240
+          }
+        }
+      ],
+      "artifacts": [
+        "cleaning_report/processed_eda_data_cleaning_report.json",
+        "processed_eda_data/processed_eda_data.csv",
+        "raw_data/data.csv"
+      ]
+    },
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "generate_eda",
+        "dataset_type": "eda"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "duplicate_rows",
+        "energy_consumed_total_kWh",
+        "missing_values",
+        "num_columns",
+        "num_rows"
+      ],
+      "tags": {},
+      "datasets": [
+        {
+          "name": "Dataset EDA",
+          "context": {
+            "mlflow.data.context": "processed_data"
+          },
+          "source": "{\"uri\": \"\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x2",
+                "required": true
+              },
+              {
+                "type": "string",
+                "name": "color",
+                "required": true
+              },
+              {
+                "type": "string",
+                "name": "target",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 60,
+            "num_elements": 240
+          }
+        }
+      ],
+      "artifacts": [
+        "eda_reports/sweetviz_report_eda.html",
+        "eda_reports/ydata_report_eda.html"
+      ]
+    },
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "data_encoding",
+        "processed_train_file": "processed/processed_train_processed_eda_data.csv",
+        "input_features": "['x1', 'x2', 'color']",
+        "target_variables": "['target']",
+        "encode_target_ohe": "False",
+        "encode_target_label": "True",
+        "encoded_num_rows": "60",
+        "encoded_num_columns": "5"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "energy_consumed_total_kWh"
+      ],
+      "tags": {},
+      "datasets": [
+        {
+          "name": "Dataset Codificado",
+          "context": {
+            "mlflow.data.context": "encoded_data"
+          },
+          "source": null,
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x2",
+                "required": true
+              },
+              {
+                "type": "long",
+                "name": "target",
+                "required": true
+              },
+              {
+                "type": "long",
+                "name": "color_green",
+                "required": true
+              },
+              {
+                "type": "long",
+                "name": "color_red",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 60,
+            "num_elements": 300
+          }
+        },
+        {
+          "name": "Dataset Limpio",
+          "context": {
+            "mlflow.data.context": "raw_data"
+          },
+          "source": "{\"uri\": \"<base>/<experiment>/processed/processed_eda_data.csv\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x2",
+                "required": true
+              },
+              {
+                "type": "string",
+                "name": "color",
+                "required": true
+              },
+              {
+                "type": "string",
+                "name": "target",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 60,
+            "num_elements": 240
+          }
+        }
+      ],
+      "artifacts": [
+        "processed_train_data/processed_train_processed_eda_data.csv"
+      ]
+    },
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "logistic_training",
+        "model_type": "LogisticRegression",
+        "input_features": "['x1', 'x2', 'color_green', 'color_red']",
+        "target_variable": "target",
+        "split_ratios": "{'train': 0.7, 'val': 0.15, 'test': 0.15}",
+        "hyperparameter_search_strategy": "none",
+        "n_random_iterations": "None",
+        "problem_type": "binary",
+        "C": "0.5",
+        "max_iter": "200",
+        "solver": "liblinear"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "energy_consumed_total_kWh",
+        "test_accuracy",
+        "test_f1",
+        "test_precision",
+        "test_recall",
+        "test_roc_auc",
+        "val_accuracy",
+        "val_f1",
+        "val_precision",
+        "val_recall",
+        "val_roc_auc"
+      ],
+      "tags": {
+        "mlflow.note.content": "Entrenamiento logistic",
+        "training_phase": "completed"
+      },
+      "datasets": [
+        {
+          "name": "Dataset de Entrenamiento",
+          "context": {
+            "mlflow.data.context": "train_data"
+          },
+          "source": null,
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x2",
+                "required": true
+              },
+              {
+                "type": "long",
+                "name": "target",
+                "required": true
+              },
+              {
+                "type": "long",
+                "name": "color_green",
+                "required": true
+              },
+              {
+                "type": "long",
+                "name": "color_red",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 60,
+            "num_elements": 300
+          }
+        }
+      ],
+      "artifacts": [
+        "logistic_regression_model/MLmodel",
+        "logistic_regression_model/conda.yaml",
+        "logistic_regression_model/metadata/MLmodel",
+        "logistic_regression_model/metadata/conda.yaml",
+        "logistic_regression_model/metadata/python_env.yaml",
+        "logistic_regression_model/metadata/requirements.txt",
+        "logistic_regression_model/model.pkl",
+        "logistic_regression_model/python_env.yaml",
+        "logistic_regression_model/requirements.txt",
+        "plots/confusion_matrix_test.png",
+        "plots/confusion_matrix_val.png",
+        "plots/roc_curve_test.png",
+        "plots/roc_curve_val.png"
+      ]
+    }
+  ],
+  "registered_models": [
+    {
+      "name": "ReferenceModel",
+      "description": "Modelo de regresión logística - ReferenceModel",
+      "tags": {
+        "task": "classification"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "source": "file:///<base>/<experiment>/artifacts/<id>/artifacts/logistic_regression_model"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,567 @@
+{
+  "pipeline_config": {
+    "experiment_id": "<id>",
+    "experiment_name": "<experiment>",
+    "created_at": "<datetime>",
+    "server_timezone": "<timezone>",
+    "steps": [
+      {
+        "step": "data_cleaning",
+        "run_id": "<id>",
+        "inputs": {},
+        "outputs": {
+          "raw_data": {
+            "path": "raw/series.csv",
+            "dvc_file": "raw/series.csv.dvc"
+          },
+          "processed_eda": {
+            "path": "processed/processed_eda_series.csv",
+            "dvc_file": "processed/processed_eda_series.csv.dvc"
+          }
+        },
+        "parameters": {
+          "optional_methods": []
+        },
+        "cleaning_report": {
+          "initial_rows": 80,
+          "initial_columns": [
+            "date",
+            "x1",
+            "y"
+          ],
+          "final_rows": 80,
+          "final_columns": [
+            "date",
+            "x1",
+            "y"
+          ],
+          "processing_type": "pass_through",
+          "duplicates_removed": 0,
+          "numeric_missing_before": {},
+          "numeric_imputations": {},
+          "categorical_missing_filled": {},
+          "outliers_removed": {},
+          "columns_removed_all_na": [],
+          "converted_to_numeric": [
+            "x1",
+            "y"
+          ],
+          "is_time_series_regular": true
+        },
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission__kg": "<value>"
+        }
+      },
+      {
+        "step": "generate_eda",
+        "dataset_type": "eda",
+        "input_csv": "processed/processed_eda_series.csv",
+        "ydata_report_path": "eda_reports/ydata_report_eda.html",
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission__kg": "<value>"
+        }
+      },
+      {
+        "step": "data_encoding",
+        "raw_file_path": "processed/processed_eda_series.csv",
+        "processed_train_path": "processed/processed_train_processed_eda_series.csv",
+        "parameters": {
+          "input_features": [
+            "x1"
+          ],
+          "target_variables": [
+            "y"
+          ],
+          "encode_target_ohe": false,
+          "encode_target_label": false,
+          "lag_periods": 1,
+          "lag_nan_handling": "drop",
+          "date_column": "date"
+        },
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission__kg": "<value>"
+        }
+      },
+      {
+        "step": "train_xgboost",
+        "model_name": "ReferenceModel",
+        "date_col_name": "date",
+        "target_variable": "y",
+        "input_features": [
+          "x1",
+          "x1_lag_1"
+        ],
+        "forecast_horizon": 1,
+        "split_ratios": {
+          "train": 0.7,
+          "val": 0.15,
+          "test": 0.15
+        },
+        "hyperparameter_search_strategy": "manual",
+        "optimization_metric": "val_rmse",
+        "hyperparameters": {
+          "n_estimators": 5,
+          "max_depth": 2,
+          "learning_rate": 0.1,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "gamma": 0.0,
+          "min_child_weight": 1,
+          "random_state": 42,
+          "n_jobs": -1
+        },
+        "grid_search": {
+          "use_grid_search": false,
+          "best_params": null,
+          "grid_search_params": null
+        },
+        "random_search": {
+          "use_random_search": false,
+          "n_random_iterations": null,
+          "random_search_params": null,
+          "best_params": null
+        },
+        "features_used": [
+          "x1",
+          "x1_lag_1"
+        ],
+        "val_metrics": {
+          "val_rmse": "<value>",
+          "val_mae": "<value>",
+          "val_mape": "<value>"
+        },
+        "test_metrics": {
+          "test_rmse": "<value>",
+          "test_mae": "<value>",
+          "test_mape": "<value>"
+        },
+        "model_path": "<base>/<experiment>/ReferenceModel.pkl",
+        "artifacts": {
+          "val": {
+            "forecast_plot": "<base>/<experiment>/xgb_forecast_plot_val.png",
+            "residuals_plot": "<base>/<experiment>/xgb_residuals_plot_val.png",
+            "feature_importance_plot": "<base>/<experiment>/xgb_feature_importance_val.png"
+          },
+          "test": {
+            "forecast_plot": "<base>/<experiment>/xgb_forecast_plot_test.png",
+            "residuals_plot": "<base>/<experiment>/xgb_residuals_plot_test.png",
+            "feature_importance_plot": "<base>/<experiment>/xgb_feature_importance_test.png"
+          }
+        },
+        "energy_metrics": {
+          "energy_consumed_total_kWh": "<value>",
+          "carbon_emission_kg": "<value>"
+        }
+      }
+    ]
+  },
+  "commits": [
+    {
+      "message": "Configuración inicial DVC",
+      "files": [
+        "A\t.dvc/.gitignore",
+        "A\t.dvc/config",
+        "A\t.dvcignore",
+        "A\t.gitignore"
+      ]
+    },
+    {
+      "message": "Add raw data raw/series.csv with DVC",
+      "files": [
+        "M\t.dvc/config",
+        "A\traw/.gitignore",
+        "A\traw/series.csv.dvc"
+      ]
+    },
+    {
+      "message": "Add processed EDA data processed/processed_eda_series.csv with DVC",
+      "files": [
+        "A\tprocessed/.gitignore",
+        "A\tprocessed/processed_eda_series.csv.dvc"
+      ]
+    },
+    {
+      "message": "Update pipeline_config.json after data_cleaning step with cleaning report",
+      "files": [
+        "A\tpipeline_config.json.dvc"
+      ]
+    },
+    {
+      "message": "Add EDA reports for dataset_type 'eda'",
+      "files": [
+        "A\teda_reports/ydata_report_eda.html.dvc"
+      ]
+    },
+    {
+      "message": "Update pipeline_config.json after generate_eda step",
+      "files": [
+        "M\tpipeline_config.json.dvc"
+      ]
+    },
+    {
+      "message": "Add encoded data processed/processed_train_processed_eda_series.csv with DVC",
+      "files": [
+        "M\tprocessed/.gitignore",
+        "A\tprocessed/processed_train_processed_eda_series.csv.dvc"
+      ]
+    },
+    {
+      "message": "Update pipeline_config.json after data_encoding step",
+      "files": [
+        "M\tpipeline_config.json.dvc"
+      ]
+    },
+    {
+      "message": "[DVC] Add training dataset dataset_<timestamp>.csv",
+      "files": [
+        "A\ttrained/dataset_<timestamp>.csv.dvc"
+      ]
+    },
+    {
+      "message": "[DVC] Add model ReferenceModel.pkl",
+      "files": [
+        "A\tReferenceModel.pkl.dvc"
+      ]
+    }
+  ],
+  "mlflow_runs": [
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "data_cleaning",
+        "raw_file": "raw/series.csv",
+        "processed_eda_file": "processed/processed_eda_series.csv",
+        "optional_methods": "[]"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "energy_consumed_total_kWh"
+      ],
+      "tags": {},
+      "datasets": [
+        {
+          "name": "Dataset Crudo",
+          "context": {
+            "mlflow.data.context": "raw_data"
+          },
+          "source": "{\"uri\": \"<base>/<experiment>/raw/series.csv\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "string",
+                "name": "date",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "y",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 80,
+            "num_elements": 240
+          }
+        },
+        {
+          "name": "Dataset Limpio",
+          "context": {
+            "mlflow.data.context": "cleaned_data"
+          },
+          "source": "{\"uri\": \"<base>/<experiment>/processed/processed_eda_series.csv\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "string",
+                "name": "date",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "y",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 80,
+            "num_elements": 240
+          }
+        }
+      ],
+      "artifacts": [
+        "cleaning_report/processed_eda_series_cleaning_report.json",
+        "processed_eda_data/processed_eda_series.csv",
+        "raw_data/series.csv"
+      ]
+    },
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "generate_eda",
+        "dataset_type": "eda"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "duplicate_rows",
+        "energy_consumed_total_kWh",
+        "missing_values",
+        "num_columns",
+        "num_rows"
+      ],
+      "tags": {},
+      "datasets": [
+        {
+          "name": "Dataset EDA",
+          "context": {
+            "mlflow.data.context": "processed_data"
+          },
+          "source": "{\"uri\": \"\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "string",
+                "name": "date",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "y",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 80,
+            "num_elements": 240
+          }
+        }
+      ],
+      "artifacts": [
+        "eda_reports/ydata_report_eda.html"
+      ]
+    },
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "data_encoding",
+        "processed_train_file": "processed/processed_train_processed_eda_series.csv",
+        "input_features": "['x1']",
+        "is_univariate": "False",
+        "target_variables": "['y']",
+        "encode_target_ohe": "False",
+        "encode_target_label": "False",
+        "lag_periods": "1",
+        "lag_nan_handling": "drop",
+        "date_column": "date",
+        "encoded_num_rows": "79",
+        "encoded_num_columns": "4"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "energy_consumed_total_kWh"
+      ],
+      "tags": {},
+      "datasets": [
+        {
+          "name": "Dataset Codificado",
+          "context": {
+            "mlflow.data.context": "encoded_data"
+          },
+          "source": null,
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "string",
+                "name": "date",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "y",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1_lag_1",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 79,
+            "num_elements": 316
+          }
+        },
+        {
+          "name": "Dataset Limpio",
+          "context": {
+            "mlflow.data.context": "raw_data"
+          },
+          "source": "{\"uri\": \"<base>/<experiment>/processed/processed_eda_series.csv\"}",
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "string",
+                "name": "date",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "y",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 80,
+            "num_elements": 240
+          }
+        }
+      ],
+      "artifacts": [
+        "processed_train_data/processed_train_processed_eda_series.csv"
+      ]
+    },
+    {
+      "status": "FINISHED",
+      "params": {
+        "step": "xgboost_training",
+        "model_type": "XGBoost",
+        "date_col_name": "date",
+        "target_variable": "y",
+        "input_features": "['x1', 'x1_lag_1']",
+        "forecast_horizon": "1",
+        "split_ratios": "{'train': 0.7, 'val': 0.15, 'test': 0.15}",
+        "hyperparameter_search_strategy": "manual",
+        "n_random_iterations": "None",
+        "optimization_metric": "val_rmse",
+        "problem_type": "ts_forecasting",
+        "n_features": "2",
+        "n_estimators": "5",
+        "max_depth": "2",
+        "learning_rate": "0.1",
+        "subsample": "0.8",
+        "colsample_bytree": "0.8",
+        "gamma": "0.0",
+        "min_child_weight": "1",
+        "random_state": "42",
+        "n_jobs": "-1"
+      },
+      "metrics": [
+        "carbon_emission_kg",
+        "energy_consumed_total_kWh",
+        "feature_importance_x1",
+        "feature_importance_x1_lag_1",
+        "test_mae",
+        "test_mape",
+        "test_rmse",
+        "val_mae",
+        "val_mape",
+        "val_rmse"
+      ],
+      "tags": {
+        "mlflow.note.content": "Entrenamiento xgboost",
+        "training_phase": "completed"
+      },
+      "datasets": [
+        {
+          "name": "Dataset de Entrenamiento",
+          "context": {
+            "mlflow.data.context": "train_data"
+          },
+          "source": null,
+          "schema": {
+            "mlflow_colspec": [
+              {
+                "type": "string",
+                "name": "date",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "y",
+                "required": true
+              },
+              {
+                "type": "double",
+                "name": "x1_lag_1",
+                "required": true
+              }
+            ]
+          },
+          "profile": {
+            "num_rows": 79,
+            "num_elements": 316
+          }
+        }
+      ],
+      "artifacts": [
+        "plots/xgb_feature_importance_test.png",
+        "plots/xgb_feature_importance_val.png",
+        "plots/xgb_forecast_plot_test.png",
+        "plots/xgb_forecast_plot_val.png",
+        "plots/xgb_residuals_plot_test.png",
+        "plots/xgb_residuals_plot_val.png",
+        "xgboost_model/MLmodel",
+        "xgboost_model/conda.yaml",
+        "xgboost_model/metadata/MLmodel",
+        "xgboost_model/metadata/conda.yaml",
+        "xgboost_model/metadata/python_env.yaml",
+        "xgboost_model/metadata/requirements.txt",
+        "xgboost_model/model.pkl",
+        "xgboost_model/python_env.yaml",
+        "xgboost_model/requirements.txt"
+      ]
+    }
+  ],
+  "registered_models": [
+    {
+      "name": "ReferenceModel",
+      "description": "Modelo XGBoost para pronóstico de series temporales - ReferenceModel",
+      "tags": {
+        "task": "time_series_forecasting"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "source": "file:///<base>/<experiment>/artifacts/<id>/artifacts/xgboost_model"
+        }
+      ]
+    }
+  ]
+}
