@@ -588,6 +588,26 @@ def upload_and_clean_csv_logic(
 
 
 
+def processed_csv_for_eda(experiment_dir: str, dataset_type: str, files: list) -> str:
+    """Return the name of the processed CSV the EDA must describe.
+
+    It is the one written by the last cleaning step, or by the last encoding step for "train",
+    as recorded in pipeline_config.json. If no step records it, it is the first of `files`.
+    """
+    try:
+        with open(os.path.join(experiment_dir, "pipeline_config.json")) as f:
+            steps = json.load(f).get("steps", [])
+    except (FileNotFoundError, ValueError):
+        steps = []  # an invalid file is reported when the EDA step is added to it
+    recorded = None
+    for step in steps:
+        if dataset_type == "eda" and step.get("step") == "data_cleaning":
+            recorded = step.get("outputs", {}).get("processed_eda", {}).get("path")
+        elif dataset_type == "train" and step.get("step") == "data_encoding":
+            recorded = step.get("processed_train_path")
+    return os.path.basename(recorded.replace("\\", "/")) if recorded else files[0]
+
+
 @one_mlflow_step_at_a_time
 def generate_eda_logic(
     dataset_type: str,
@@ -636,8 +656,7 @@ def generate_eda_logic(
     if not files:
         raise FileNotFoundError(f"No se encontró archivo procesado para dataset_type='{dataset_type}'.")
     
-    # Seleccionar el primer archivo encontrado
-    rel_input_csv = os.path.join("processed", files[0])
+    rel_input_csv = os.path.join("processed", processed_csv_for_eda(experiment_dir, dataset_type, files))
     abs_input_csv = os.path.join(experiment_dir, rel_input_csv)
     logger.info(f"Archivo procesado seleccionado: {abs_input_csv}")
     
@@ -659,46 +678,40 @@ def generate_eda_logic(
     tracker = EmissionsTracker(output_dir=".", save_to_file=False,allow_multiple_runs=True)
     tracker.start()
 
-    # Generar reporte ydata-profiling (solo si no existe)
-    if not os.path.exists(abs_ydata_report):
-        try:
-            report_config = {
-                "title": f"EDA Report ({dataset_type.upper()})",
-                "explorative": True,
-                "correlations": {
-                    "auto": {"calculate": True},
-                    "pearson": {"calculate": True},
-                    "spearman": {"calculate": True},
-                    "kendall": {"calculate": True},
-                    "phi_k": {"calculate": True},
-                    "cramers": {"calculate": True},
-                },
-            }
-            reporte_ydata = ProfileReport(df_limpio, **report_config)
-            reporte_ydata.to_file(abs_ydata_report)
-            logger.info(f"Reporte ydata-profiling generado en: {abs_ydata_report}")
-        except Exception as e:
-            logger.error(f"Error al generar reporte ydata-profiling: {e}", exc_info=True)
-            raise RuntimeError(f"Error al generar reporte ydata-profiling: {e}")
-    else:
-        logger.info(f"Reporte ydata-profiling ya existe: {abs_ydata_report}")
+    # Generar reporte ydata-profiling
+    try:
+        report_config = {
+            "title": f"EDA Report ({dataset_type.upper()})",
+            "explorative": True,
+            "correlations": {
+                "auto": {"calculate": True},
+                "pearson": {"calculate": True},
+                "spearman": {"calculate": True},
+                "kendall": {"calculate": True},
+                "phi_k": {"calculate": True},
+                "cramers": {"calculate": True},
+            },
+        }
+        reporte_ydata = ProfileReport(df_limpio, **report_config)
+        reporte_ydata.to_file(abs_ydata_report)
+        logger.info(f"Reporte ydata-profiling generado en: {abs_ydata_report}")
+    except Exception as e:
+        logger.error(f"Error al generar reporte ydata-profiling: {e}", exc_info=True)
+        raise RuntimeError(f"Error al generar reporte ydata-profiling: {e}")
     
-    # Generar reporte Sweetviz (solo si no existe)
-    if not os.path.exists(abs_sweetviz_report):
-        # Sweetviz leaves np.seterr(all="raise") active; restore it so that later
-        # steps in the same process (training in a replay) are not affected.
-        numpy_error_state = np.geterr()
-        try:
-            reporte_sweetviz = sv.analyze(df_limpio)
-            reporte_sweetviz.show_html(filepath=abs_sweetviz_report, open_browser=False)
-            logger.info(f"Reporte Sweetviz generado en: {abs_sweetviz_report}")
-        except Exception as e:
-            logger.error(f"Error al generar reporte Sweetviz: {e}", exc_info=True)
-            raise RuntimeError(f"Error al generar reporte Sweetviz: {e}")
-        finally:
-            np.seterr(**numpy_error_state)
-    else:
-        logger.info(f"Reporte Sweetviz ya existe: {abs_sweetviz_report}")
+    # Generar reporte Sweetviz
+    # Sweetviz leaves np.seterr(all="raise") active; restore it so that later
+    # steps in the same process (training in a replay) are not affected.
+    numpy_error_state = np.geterr()
+    try:
+        reporte_sweetviz = sv.analyze(df_limpio)
+        reporte_sweetviz.show_html(filepath=abs_sweetviz_report, open_browser=False)
+        logger.info(f"Reporte Sweetviz generado en: {abs_sweetviz_report}")
+    except Exception as e:
+        logger.error(f"Error al generar reporte Sweetviz: {e}", exc_info=True)
+        raise RuntimeError(f"Error al generar reporte Sweetviz: {e}")
+    finally:
+        np.seterr(**numpy_error_state)
 
 
     tracker.stop()

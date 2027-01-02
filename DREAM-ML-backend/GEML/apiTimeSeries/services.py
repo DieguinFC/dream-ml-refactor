@@ -59,6 +59,7 @@ from api.paths import resolve_replay_source, upload_file_name
 from api.run_lock import one_mlflow_step_at_a_time
 from api.services import(
     create_experiment_logic,
+    processed_csv_for_eda,
     publish_encoded_dataset
 )
 # ─────────────────────────────────────────────────────────────────────────────
@@ -491,8 +492,7 @@ class EdaService():
         if not files:
             raise FileNotFoundError(f"No se encontró archivo procesado para dataset_type='{dataset_type}'.")
         
-        # Seleccionar el primer archivo encontrado
-        rel_input_csv = os.path.join("processed", files[0])
+        rel_input_csv = os.path.join("processed", processed_csv_for_eda(experiment_dir, dataset_type, files))
         abs_input_csv = os.path.join(experiment_dir, rel_input_csv)
         logger.info(f"Archivo procesado seleccionado: {abs_input_csv}")
         
@@ -512,30 +512,27 @@ class EdaService():
         tracker = EmissionsTracker(output_dir=".", save_to_file=False,allow_multiple_runs=True)
         tracker.start()
 
-        # Generar reporte ydata-profiling (solo si no existe)
-        if not os.path.exists(abs_ydata_report):
-            try:
-                report_config = {
-                    "title": f"EDA Report ({dataset_type.upper()})",
-                    "explorative": True,
-                    "tsmode": True,
-                    "correlations": {
-                        "auto": {"calculate": True},
-                        "pearson": {"calculate": True},
-                        "spearman": {"calculate": True},
-                        "kendall": {"calculate": True},
-                        "phi_k": {"calculate": True},
-                        "cramers": {"calculate": True},
-                    },
-                }
-                reporte_ydata = ProfileReport(df_limpio, **report_config)
-                reporte_ydata.to_file(abs_ydata_report)
-                logger.info(f"Reporte ydata-profiling generado en: {abs_ydata_report}")
-            except Exception as e:
-                logger.error(f"Error al generar reporte ydata-profiling: {e}", exc_info=True)
-                raise RuntimeError(f"Error al generar reporte ydata-profiling: {e}")
-        else:
-            logger.info(f"Reporte ydata-profiling ya existe: {abs_ydata_report}")
+        # Generar reporte ydata-profiling
+        try:
+            report_config = {
+                "title": f"EDA Report ({dataset_type.upper()})",
+                "explorative": True,
+                "tsmode": True,
+                "correlations": {
+                    "auto": {"calculate": True},
+                    "pearson": {"calculate": True},
+                    "spearman": {"calculate": True},
+                    "kendall": {"calculate": True},
+                    "phi_k": {"calculate": True},
+                    "cramers": {"calculate": True},
+                },
+            }
+            reporte_ydata = ProfileReport(df_limpio, **report_config)
+            reporte_ydata.to_file(abs_ydata_report)
+            logger.info(f"Reporte ydata-profiling generado en: {abs_ydata_report}")
+        except Exception as e:
+            logger.error(f"Error al generar reporte ydata-profiling: {e}", exc_info=True)
+            raise RuntimeError(f"Error al generar reporte ydata-profiling: {e}")
 
         tracker.stop()
         energy_consumed_total = float(tracker._total_energy) # devuelto como float
