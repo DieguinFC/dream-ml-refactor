@@ -163,7 +163,7 @@ def test_manual_training_completes(tmp_path):
     assert os.path.exists(config_path)
 
     with open(config_path) as f:
-        config = json.load(f)
+        config = json.load(f)["steps"][-1]
 
     assert config["model_type"] == "PatchTSMixer"
     assert "data_params" in config
@@ -339,7 +339,7 @@ def test_pipeline_config_generation(tmp_path):
 
     # Leer y verificar contenido
     with open(config_path) as f:
-        config = json.load(f)
+        config = json.load(f)["steps"][-1]
 
     # Verificar estructura
     assert config["model_type"] == "PatchTSMixer"
