@@ -724,7 +724,8 @@ def save_pipeline_config(experiment_dir: str, config: Dict):
         existing_config = {"steps": []}
 
     # Append new config and save
-    existing_config["steps"].append(config)
+    # PatchTSMixer used to replace the file with one that had no steps (#199).
+    existing_config.setdefault("steps", []).append(config)
     with open(config_path, "w") as f:
         json.dump(existing_config, f, indent=4)
 
@@ -6811,6 +6812,16 @@ def train_patchtsmixer_model(
         print("=== Paso 15.5: Generando pipeline_config.json ===")
 
         pipeline_config = {
+            "step": "train_patchtsmixer",
+            "algorithm": "patchtsmixer",
+            # What the replay reads. The hyperparameters are kept as received, because
+            # "model_params" below does not have all of them.
+            "date_col_name": date_col_name,
+            "patchtsmixer_channels": channel_cols,
+            "forecast_horizon": forecast_horizon,
+            "split_ratios": split_ratios,
+            "hyperparameter_search_strategy": "manual",
+            "hyperparameters": manual_params,
             "model_type": "PatchTSMixer",
             "experiment_timestamp": datetime.now().isoformat(),
             "data_params": {
@@ -6865,9 +6876,8 @@ def train_patchtsmixer_model(
         }
 
         # Guardar como JSON
+        save_pipeline_config(experiment_dir, pipeline_config)
         config_path = os.path.join(experiment_dir, "pipeline_config.json")
-        with open(config_path, 'w', encoding='utf-8') as f:
-            json.dump(pipeline_config, f, indent=2, ensure_ascii=False)
 
         # Log a MLflow
         mlflow.log_artifact(config_path)

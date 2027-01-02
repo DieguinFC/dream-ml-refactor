@@ -489,7 +489,7 @@ class TestPipelineConfigSchema:
 
         config_path = os.path.join(experiment_dir, "pipeline_config.json")
         with open(config_path) as f:
-            config = json.load(f)
+            config = json.load(f)["steps"][-1]
 
         # Assert - Required sections exist
         assert "reproducibility" in config, "Missing 'reproducibility' section"

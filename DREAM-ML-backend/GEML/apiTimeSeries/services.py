@@ -1361,6 +1361,9 @@ class PipelineService():
                 # Extract bayesian_config (stored at step level, same as random_search)
                 bayesian_config = training_params.get("bayesian_config", {})
                 data["bayesian_config"] = bayesian_config
+                if training_params.get("algorithm") == "patchtsmixer":
+                    data["patchtsmixer_channels"] = training_params["patchtsmixer_channels"]
+                    data["split_ratios"] = training_params["split_ratios"]
                 if "run_id" not in data or not data["run_id"]:
                     data["run_id"] = cleaning_result.get("run_id")
                 if encoding_result is not None and encoding_result.get("processed_train_path"):
