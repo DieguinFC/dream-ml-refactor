@@ -157,6 +157,39 @@ def test_replay_creates_its_own_mlflow_experiment_and_runs(base_dir, source_expe
     assert client.get_experiment_by_name(source_experiment).experiment_id != experiment.experiment_id
 
 
+@pytest.mark.parametrize("step, run_step, hyperparameters", [
+    ("train_logistic_regression", "logistic_training", {"C": 0.5, "max_iter": 200, "solver": "liblinear"}),
+    (
+        "train_mlp_model",
+        "mlp_training",
+        {"hidden_layer_sizes": [6, 3], "activation": "tanh", "solver": "adam", "max_iter": 150},
+    ),
+])
+def test_replay_trains_with_the_recorded_hyperparameters(
+    base_dir, source_experiment, step, run_step, hyperparameters
+):
+    """None of the values is the default one, so a name that is not read is noticed (#196)."""
+    config = example_config()
+    config["experiment_name"] = source_experiment
+    config["steps"] = [recorded for recorded in config["steps"] if recorded["step"] != "generate_eda"]
+    config["steps"][-1].update(step=step, problem_type="binary", hyperparameters=dict(hyperparameters))
+
+    result = services.run_pipeline_logic({"pipeline_config": config})
+
+    folder = result["experiment_dir"]
+    training = json.loads(Path(folder, "pipeline_config.json").read_text())["steps"][-1]
+    assert training["step"] == step
+    assert training["hyperparameters"] == hyperparameters
+
+    client = MlflowClient(tracking_uri=f"sqlite:///{(base_dir / 'shared_mlflow.db').as_posix()}")
+    experiment = client.get_experiment_by_name(os.path.basename(folder))
+    runs = client.search_runs([experiment.experiment_id])
+    params = next(run.data.params for run in runs if run.data.params.get("step") == run_step)
+    assert {name: params[name] for name in hyperparameters} == {
+        name: str(value) for name, value in hyperparameters.items()
+    }
+
+
 def test_replay_without_steps_is_rejected_before_creating_anything(base_dir):
     with pytest.raises(ValueError, match="steps"):
         services.run_pipeline_logic({"pipeline_config": {}})

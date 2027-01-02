@@ -1289,6 +1289,16 @@ def train_model_logic(dataset_file, data: dict) -> dict:
 
 
 
+# The training reads these two hyperparameters with the names of the training card, but records
+# them in pipeline_config.json with the names of scikit-learn.
+RECORDED_TO_TRAINING_NAMES = {"C": "regularization", "max_iter": "maxIter"}
+
+
+def training_hyperparameters(recorded: dict) -> dict:
+    """Return the hyperparameters of a pipeline_config.json with the names the training reads."""
+    return {RECORDED_TO_TRAINING_NAMES.get(name, name): value for name, value in recorded.items()}
+
+
 def run_pipeline_logic(data):
     """
     Orquesta la ejecución secuencial del pipeline utilizando DVC y MLflow.
@@ -1500,7 +1510,7 @@ def run_pipeline_logic(data):
             data["input_features"] = training_params.get("input_features")
             data["target_variable"] = training_params.get("target_variable")
             data["problem_type"] = training_params.get("problem_type")
-            data["params"] = training_params.get("hyperparameters", {})
+            data["params"] = training_hyperparameters(training_params.get("hyperparameters") or {})
             data["use_grid_search"] = (training_params.get("grid_search") or {}).get("use_grid_search", False)
 
             # Extract hyperparameter search strategy
