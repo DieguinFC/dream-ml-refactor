@@ -24,7 +24,7 @@ OPTIONS = {
     "forecast_horizon": 4,
     "split_ratios": {"train": 0.6, "val": 0.2, "test": 0.2},
     "manual_params": {
-        "context_length": 16, "patch_length": 4, "d_model": 8, "num_layers": 1, "dropout": 0.1,
+        "context_length": 32, "patch_length": 16, "d_model": 8, "num_layers": 1, "dropout": 0.1,
         "learning_rate": 0.01, "batch_size": 16, "epochs": 1, "early_stopping_patience": 1,
         # An advanced option that changes the size of the model.
         "mode": "mix_channel",
