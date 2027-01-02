@@ -93,3 +93,19 @@ def test_train_eda_describes_the_last_encoded_file(folder, first, second):
     config_path.write_text(json.dumps(config))
 
     assert_eda_describes(folder, "train", f"processed/processed_train_{second}")
+
+
+def test_eda_that_cannot_generate_its_report_records_nothing(folder, monkeypatch):
+    clean(folder, "a.csv", start=0)
+    config_path = Path(folder, "pipeline_config.json")
+    before = config_path.read_text()
+
+    def fail(df, **kwargs):
+        raise ValueError("cannot build the report")
+
+    monkeypatch.setattr(services, "ProfileReport", fail)
+
+    with pytest.raises(RuntimeError, match="ydata-profiling: cannot build the report"):
+        services.generate_eda_logic("eda", folder, "")
+
+    assert config_path.read_text() == before
