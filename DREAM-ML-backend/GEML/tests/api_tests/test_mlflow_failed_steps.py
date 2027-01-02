@@ -15,6 +15,7 @@ import mlflow
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from mlflow.tracking import MlflowClient
+from reference_experiment import FakeProfileReport
 
 from api import services
 
@@ -81,15 +82,11 @@ def test_failed_cleaning_leaves_no_active_run(experiment, monkeypatch):
 def test_failed_eda_leaves_no_active_run(experiment, monkeypatch):
     folder, _, _ = experiment
     processed = os.path.join(folder, "processed")
-    reports = os.path.join(folder, "eda_reports")
     os.makedirs(processed, exist_ok=True)
-    os.makedirs(reports, exist_ok=True)
     with open(os.path.join(processed, "processed_eda_data.csv"), "w") as f:
         f.write("a,b\n1,2\n3,4\n5,6\n")
-    # Existing reports are reused, so only the run itself is exercised.
-    for report in ("ydata_report_eda.html", "sweetviz_report_eda.html"):
-        with open(os.path.join(reports, report), "w") as f:
-            f.write("<html></html>")
+    # The reports are generated before the run starts, and only the run is exercised here.
+    monkeypatch.setattr(services, "ProfileReport", FakeProfileReport)
     monkeypatch.setattr(services, "log_param", boom)
 
     with pytest.raises(RuntimeError, match="boom"):

@@ -9,6 +9,7 @@ import mlflow
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from mlflow.tracking import MlflowClient
+from reference_experiment import FakeProfileReport
 
 from api import services as api_services
 from apiTimeSeries import services
@@ -42,10 +43,9 @@ def clean(folder):
 
 
 def generate_eda(folder):
-    # An existing report is reused, so only the run itself is exercised.
-    for path, text in (("processed/processed_eda_data.csv", CSV), ("eda_reports/ydata_report_eda.html", "<html/>")):
-        Path(folder, path).parent.mkdir(exist_ok=True)
-        Path(folder, path).write_text(text)
+    processed = Path(folder, "processed/processed_eda_data.csv")
+    processed.parent.mkdir(exist_ok=True)
+    processed.write_text(CSV)
     services.EdaService().generate_eda_logic(dataset_type="eda", experiment_dir=folder, run_id="")
 
 
@@ -70,6 +70,8 @@ def train(folder):
 def test_failed_step_leaves_no_active_run_and_no_stray_run(experiment, monkeypatch, step, broken):
     folder, experiment_id = experiment
     monkeypatch.setattr(services, broken, boom)
+    # The report is generated before the run starts, and only the run is exercised here.
+    monkeypatch.setattr(services, "ProfileReport", FakeProfileReport)
 
     with pytest.raises(RuntimeError, match="boom"):
         step(folder)
